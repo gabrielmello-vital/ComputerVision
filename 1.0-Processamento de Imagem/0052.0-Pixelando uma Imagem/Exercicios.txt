@@ -1,0 +1,121 @@
+Para esta lista, crie sua própria pasta e siga os mesmos procedimentos descritos no Aviso.txt (pasta 0020),
+ou crie uma pasta dentro de cada módulo e faça ali os seus arquivos para responder aos exercícios.
+
+Antes de começar, instale as bibliotecas como explicado no COMO_RODAR.txt (pasta 0021).
+
+Lembre: rode os programas sempre a partir da pasta ComputerVision (por causa do caminho ./Imagens/).
+
+###############################################################################
+
+Exercício 1 — Mais ou menos pixelado
+Na aula, cada bloco tinha 20 pixels. Quanto MAIOR o bloco, MAIS pixelada fica a imagem.
+Complete o programa e teste vários tamanhos de bloco.
+
+import cv2 as cv
+import matplotlib.pyplot as plt
+
+imgBase = cv.imread("./Imagens/Homem.jpg", cv.IMREAD_COLOR)
+
+if imgBase is None:
+   print("Não Foi Localizada a Imagem")
+   exit()
+
+TamanhoBloco = 20   # TODO 1: teste os valores 5, 40 e 80
+
+iAltura, iLargura = imgBase.shape[:2]
+BlocosLargura = max(1, iLargura // TamanhoBloco)
+BlocosAltura = max(1, iAltura // TamanhoBloco)
+
+imgPequena = cv.resize(imgBase, (BlocosLargura, BlocosAltura), interpolation=cv.INTER_AREA)
+
+# TODO 2: crie a imgResultado aumentando a imgPequena de volta para (iLargura, iAltura)
+#         usando interpolation=cv.INTER_NEAREST
+
+plt.imshow(cv.cvtColor(imgResultado, cv.COLOR_BGR2RGB))
+plt.title(f"Blocos de {TamanhoBloco} pixels")
+plt.show()
+
+Dica: a linha do TODO 2 é igual à linha do imgPequena, trocando a imagem, o tamanho
+e a interpolação. Com qual valor de TamanhoBloco a pessoa da foto fica irreconhecível?
+
+###############################################################################
+
+Exercício 2 — Por que INTER_NEAREST?
+Na hora de aumentar a imagem, a aula usou cv.INTER_NEAREST. Veja o que acontece se
+usarmos cv.INTER_LINEAR no lugar.
+
+import cv2 as cv
+import matplotlib.pyplot as plt
+
+imgBase = cv.imread("./Imagens/Homem.jpg", cv.IMREAD_COLOR)
+
+if imgBase is None:
+   print("Não Foi Localizada a Imagem")
+   exit()
+
+iAltura, iLargura = imgBase.shape[:2]
+imgPequena = cv.resize(imgBase, (iLargura // 20, iAltura // 20), interpolation=cv.INTER_AREA)
+
+imgNearest = cv.resize(imgPequena, (iLargura, iAltura), interpolation=cv.INTER_NEAREST)
+
+# TODO 1: crie a imgLinear igual à linha de cima, mas com interpolation=cv.INTER_LINEAR
+
+Grafico = plt.figure(figsize=(10, 4))
+
+Grafico.add_subplot(1, 2, 1)
+plt.imshow(cv.cvtColor(imgNearest, cv.COLOR_BGR2RGB))
+plt.title("INTER_NEAREST")
+
+Grafico.add_subplot(1, 2, 2)
+plt.imshow(cv.cvtColor(imgLinear, cv.COLOR_BGR2RGB))
+plt.title("INTER_LINEAR")
+
+plt.tight_layout()
+plt.show()
+
+# TODO 2: escreva num comentário qual das duas parece "pixelada" e qual parece "borrada"
+
+Dica: o INTER_NEAREST copia o pixel mais próximo sem misturar cores; o INTER_LINEAR
+mistura as cores dos vizinhos.
+
+###############################################################################
+
+Exercício 3 — Pixelando só uma parte (efeito de censura)
+Na TV, às vezes só o rosto de uma pessoa aparece pixelado. Vamos fazer isso: pixelar
+apenas um retângulo no meio da foto e deixar o resto normal.
+
+import cv2 as cv
+import matplotlib.pyplot as plt
+
+imgBase = cv.imread("./Imagens/Homem.jpg", cv.IMREAD_COLOR)
+
+if imgBase is None:
+   print("Não Foi Localizada a Imagem")
+   exit()
+
+iAltura, iLargura = imgBase.shape[:2]
+
+# Retângulo do meio da foto: da 1/4 até 3/4 da altura e da largura
+y1, y2 = iAltura // 4, 3 * iAltura // 4
+x1, x2 = iLargura // 4, 3 * iLargura // 4
+
+Regiao = imgBase[y1:y2, x1:x2]              # recorta o retângulo
+RegiaoAltura, RegiaoLargura = Regiao.shape[:2]
+
+RegiaoPequena = cv.resize(Regiao, (RegiaoLargura // 20, RegiaoAltura // 20), interpolation=cv.INTER_AREA)
+
+# TODO 1: crie a RegiaoPixelada aumentando a RegiaoPequena de volta para
+#         (RegiaoLargura, RegiaoAltura) com cv.INTER_NEAREST
+
+imgResultado = imgBase.copy()
+
+# TODO 2: cole a RegiaoPixelada de volta no mesmo lugar da imgResultado
+#         (dica: imgResultado[y1:y2, x1:x2] = ...)
+
+plt.imshow(cv.cvtColor(imgResultado, cv.COLOR_BGR2RGB))
+plt.title("Censura no meio da foto")
+plt.show()
+
+Dica: é a mesma ideia da aula, só que aplicada a um pedaço da imagem.
+Quer mudar o lugar do retângulo? Troque os valores de y1, y2, x1 e x2
+(os números nas bordas do gráfico ajudam a encontrar as posições).

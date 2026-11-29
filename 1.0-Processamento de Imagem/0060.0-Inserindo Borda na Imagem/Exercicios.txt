@@ -1,0 +1,60 @@
+Para esta lista, crie sua própria pasta e siga os mesmos procedimentos descritos no Aviso.txt (pasta 0020),
+ou crie uma pasta dentro de cada módulo e faça ali os seus arquivos para responder aos exercícios.
+
+Antes de começar, instale as bibliotecas como explicado no COMO_RODAR.txt (pasta 0021).
+
+Lembre: rode os programas sempre a partir da pasta ComputerVision (por causa do caminho ./Imagens/).
+
+###############################################################################
+
+Exercício 1 — Borda vermelha e mais grossa
+Na aula, a borda era branca e tinha 15 pixels. Agora faça uma borda VERMELHA de 30 pixels.
+
+import cv2 as cv
+
+imgBase = cv.imread("./Imagens/Cafeteria.png", cv.IMREAD_COLOR)
+
+if imgBase is None:
+   print("Não Foi Localizada a Imagem")
+   exit()
+
+EspessuraBorda = 15            # TODO 1: troque para 30
+CorBorda = (255, 255, 255)     # TODO 2: troque para vermelho
+
+imgBorda = cv.copyMakeBorder(imgBase, EspessuraBorda, EspessuraBorda, EspessuraBorda, EspessuraBorda,
+                             cv.BORDER_CONSTANT, value=CorBorda)
+
+cv.imshow("Borda Vermelha", imgBorda)
+cv.waitKey(0)
+cv.destroyAllWindows()
+
+Dica: no OpenCV a ordem das cores é B, G, R (azul, verde, vermelho).
+Então (255, 0, 0) NÃO é vermelho! Qual seria?
+
+###############################################################################
+
+Exercício 2 — Moldura de foto instantânea (Polaroid)
+Nas fotos instantâneas, a margem branca de baixo é bem maior que as outras,
+para escrever uma legenda. Faça uma moldura assim:
+20 pixels em cima, à esquerda e à direita, e 80 pixels embaixo.
+
+import cv2 as cv
+
+imgBase = cv.imread("./Imagens/Cafeteria.png", cv.IMREAD_COLOR)
+
+if imgBase is None:
+   print("Não Foi Localizada a Imagem")
+   exit()
+
+# TODO 1: complete os números de cada lado (top, bottom, left, right)
+imgPolaroid = cv.copyMakeBorder(imgBase, top=0, bottom=0, left=0, right=0,
+                                borderType=cv.BORDER_CONSTANT, value=(255, 255, 255))
+
+# TODO 2: imprima o tamanho (shape) da imgBase e da imgPolaroid.
+#         Quantos pixels a imagem ganhou na altura? E na largura?
+
+cv.imshow("Polaroid", imgPolaroid)
+cv.waitKey(0)
+cv.destroyAllWindows()
+
+Dica: a borda é acrescentada POR FORA da foto, então a imagem fica maior.

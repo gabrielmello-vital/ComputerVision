@@ -1,0 +1,35 @@
+Para esta lista, crie sua própria pasta e siga os mesmos procedimentos descritos no Aviso.txt (pasta 0020),
+ou crie uma pasta dentro de cada módulo e faça ali os seus arquivos para responder aos exercícios.
+
+Antes de começar, instale as bibliotecas como explicado no COMO_RODAR.txt (pasta 0021).
+
+###############################################################################
+
+Exercício 1 — Qual cor fica mais clara no cinza?
+Vermelho, verde e azul puros parecem igualmente "fortes" na tela. Mas, quando viram
+cinza, um deles fica bem mais claro que os outros. Vamos descobrir qual!
+
+import cv2 as cv
+import numpy as np
+
+# Um quadrado 100 x 100 de cada cor (lembre: no OpenCV a ordem é B, G, R)
+Vermelho = np.full((100, 100, 3), (0, 0, 255), dtype=np.uint8)
+
+# TODO 1: crie o Verde e o Azul do mesmo jeito, trocando só a cor
+
+Cores = np.concatenate((Vermelho, Verde, Azul), axis=1)    # os três lado a lado
+CoresCinza = cv.cvtColor(Cores, cv.COLOR_BGR2GRAY)
+
+# TODO 2: imprima o valor de cinza de um pixel de cada quadrado:
+#         CoresCinza[50, 50] (vermelho), CoresCinza[50, 150] (verde) e CoresCinza[50, 250] (azul)
+
+cv.imshow("Cores", Cores)
+cv.imshow("Cores em Cinza", CoresCinza)
+cv.moveWindow("Cores", 0, 0)
+cv.moveWindow("Cores em Cinza", 0, 150)
+cv.waitKey(0)
+cv.destroyAllWindows()
+
+Dica: quanto MAIOR o número, mais CLARO o cinza (0 é preto e 255 é branco).
+Qual cor ficou mais clara? Releia o comentário da aula sobre a fórmula do cinza
+para descobrir o porquê.
