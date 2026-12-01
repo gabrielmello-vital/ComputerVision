@@ -1,6 +1,13 @@
-# O HSV( Hue Saturations Value) basicamete descreve de outra forma cor, por exemplo o RGB diz o quanto há de vermelho, ver e azul
-# Já o HSV vai dizar a cor o quanto é saturada ou seja uma escala de cinza e o brilho dela.
-
+# O HSV (Hue, Saturation, Value) é outra forma de descrever uma cor com 3 números.
+# O RGB diz QUANTO de vermelho, verde e azul existe na cor (como misturar 3 lâmpadas).
+# O HSV descreve a cor do jeito que falamos no dia a dia:
+#   H - Matiz (Hue):           QUAL é a cor (vermelho, amarelo, verde, azul...).
+#                              É um ângulo na roda de cores; no OpenCV vai de 0 a 179.
+#   S - Saturação (Saturation): o quanto a cor é VIVA. 0 = cinza, 255 = cor pura.
+#   V - Valor (Value):          o quanto a cor é CLARA. 0 = preto, 255 = brilho máximo.
+# Exemplo: vermelho puro, rosa claro e vinho têm o MESMO H (0); o que muda é o S e o V.
+# Isso facilita achar objetos pela cor: mesmo com sombra, o H do lápis amarelo
+# continua perto de 30, só o V muda.
 # 
 ########################################################################
 # Importação das Bibliotecas Necessárias
