@@ -16,7 +16,7 @@ NomeImagem = "Adicao.png"
 NomeOutput = "AdicaoOut.txt"
 dirImagem = "Imagens"  
 dirOutput = "Output"
-dirAula = "1.0-Processamento de Imagem/0020.0-Imagem é uma Matriz"
+dirAula = "1.0-Processamento de Imagem/1.200-Imagem é uma Matriz"
 dirCaminhoImagem = f"./Imagens/{NomeImagem}"
 dirCaminhoOutput = f"./{dirAula}/{dirOutput}/{NomeOutput}"
 

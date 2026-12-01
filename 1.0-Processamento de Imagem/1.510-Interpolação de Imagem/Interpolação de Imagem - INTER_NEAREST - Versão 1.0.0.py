@@ -1,3 +1,17 @@
+# Método: INTER_NEAREST (vizinho mais próximo)
+# Como funciona: é o mais simples. Para cada pixel novo, procura o pixel antigo mais
+# próximo e COPIA a cor dele, sem fazer nenhuma média.
+# O que observar:
+#   - ×2: cada pixel antigo vira um bloco de 2×2 pixels iguais. A imagem fica
+#     "quadriculada", como pixel art, e as curvas (como o contorno da íris) viram
+#     degraus.
+#   - ×½: de cada bloco de 2×2 pixels, só 1 é mantido e os outros 3 são descartados.
+#     Detalhes finos como os cílios podem ficar falhados ou sumir, e as bordas ficam
+#     serrilhadas.
+# Custo: é o mais RÁPIDO, porque não faz conta nenhuma. Também é o único que não cria
+# cores novas, por isso é usado quando os valores não podem ser misturados, como numa
+# máscara preto e branco ou num mapa em que cada cor representa uma categoria.
+
 # 
 ########################################################################
 # Importação das Bibliotecas Necessárias
@@ -35,7 +49,7 @@ def CenarioInterpolacaoImagem ( imgOriginal, imgDobro, imgMetade, strTituloDobro
     Grafico.add_subplot(1,3,3)
     plt.imshow(imgMetade )
     plt.title(strTituloMetade)
-      
+    
     plt.tight_layout()
     plt.show ()
     return ()
@@ -88,7 +102,7 @@ imgBase = cv.cvtColor ( imgBase, cv.COLOR_BGR2RGB )
 ########################################################################
 #
 CenarioInterpolacaoImagem ( imgBase,
-                            EscalaImagemProporcao(imgBase,2,2,cv.INTER_LINEAR),
+                            EscalaImagemProporcao(imgBase,2,2,cv.INTER_NEAREST),
                             EscalaImagemProporcao(imgBase,.5,.5,cv.INTER_NEAREST),
                             "2 x Original",
                             "1/2 x Original")

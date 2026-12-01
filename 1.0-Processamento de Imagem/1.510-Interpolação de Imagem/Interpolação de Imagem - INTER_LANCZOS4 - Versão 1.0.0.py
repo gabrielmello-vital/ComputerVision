@@ -1,3 +1,17 @@
+# Método: INTER_LANCZOS4 (Lanczos)
+# Como funciona: olha uma vizinhança ainda maior, de 8×8 = 64 pixels antigos. Os pesos
+# vêm de uma função baseada no SENO, que tem forma de onda: os vizinhos mais próximos
+# têm peso positivo, e alguns mais distantes têm peso NEGATIVO. Esse peso negativo
+# realça a diferença entre regiões claras e escuras, o que mantém a imagem nítida.
+# O que observar:
+#   - ×2: geralmente é o mais NÍTIDO para ampliar. Preserva bem detalhes finos, como
+#     os cílios e o reflexo de luz no olho. Em bordas muito contrastadas podem
+#     aparecer pequenas "ondinhas" ou halos em volta (efeito dos pesos negativos).
+#   - ×½: funciona, mas não é o recomendado. Para reduzir, o INTER_AREA costuma dar
+#     um resultado mais limpo.
+# Custo: é o mais LENTO de todos, porque calcula com 64 pixels para cada pixel novo.
+# Numa foto só não se nota, mas em vídeo ou em muitas imagens o tempo pesa.
+
 # 
 ########################################################################
 # Importação das Bibliotecas Necessárias
@@ -35,8 +49,8 @@ def CenarioInterpolacaoImagem ( imgOriginal, imgDobro, imgMetade, strTituloDobro
     Grafico.add_subplot(1,3,3)
     plt.imshow(imgMetade )
     plt.title(strTituloMetade)
-
-    plt.tight_layout()    
+    
+    plt.tight_layout()
     plt.show ()
     return ()
       
@@ -88,8 +102,8 @@ imgBase = cv.cvtColor ( imgBase, cv.COLOR_BGR2RGB )
 ########################################################################
 #
 CenarioInterpolacaoImagem ( imgBase,
-                            EscalaImagemProporcao(imgBase,2,2,cv.INTER_AREA),
-                            EscalaImagemProporcao(imgBase,.5,.5,cv.INTER_AREA),
+                            EscalaImagemProporcao(imgBase,2,2,cv.INTER_LANCZOS4),
+                            EscalaImagemProporcao(imgBase,.5,.5,cv.INTER_LANCZOS4),
                             "2 x Original",
                             "1/2 x Original")
 

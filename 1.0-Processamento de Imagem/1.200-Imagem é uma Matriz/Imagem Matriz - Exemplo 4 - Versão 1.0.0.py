@@ -15,7 +15,7 @@ import matplotlib.pyplot as plt
 NomeImagem = "Adicao.png"
 dirCaminhoImagem = "./Imagens/" + NomeImagem
 
-dirAula = "./1.0-Processamento de Imagem/0021.0-Operações Usando NumPy/"
+dirAula = "./1.0-Processamento de Imagem/1.200-Imagem é uma Matriz/"
 NomeOutput = "Imagem Matriz - Exemplo 3.png"
 dirCaminhoOutput = dirAula + "Output/" + NomeOutput
 
