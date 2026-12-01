@@ -1,26 +1,32 @@
+# O HSV (Hue, Saturation, Value) é outra forma de descrever uma cor com 3 números.
+# O RGB diz QUANTO de vermelho, verde e azul existe na cor (como misturar 3 lâmpadas).
+# O HSV descreve a cor do jeito que falamos no dia a dia:
+#   H - Matiz (Hue):           QUAL é a cor (vermelho, amarelo, verde, azul...).
+#                              É um ângulo na roda de cores; no OpenCV vai de 0 a 179.
+#   S - Saturação (Saturation): o quanto a cor é VIVA. 0 = cinza, 255 = cor pura.
+#   V - Valor (Value):          o quanto a cor é CLARA. 0 = preto, 255 = brilho máximo.
+# Exemplo: vermelho puro, rosa claro e vinho têm o MESMO H (0); o que muda é o S e o V.
+# Isso facilita achar objetos pela cor: mesmo com sombra, o H do lápis amarelo
+# continua perto de 30, só o V muda.
 # 
 ########################################################################
 # Importação das Bibliotecas Necessárias
 ########################################################################
 #
+#todo repensar o exemplo do cone
 import cv2 as cv
 import matplotlib.pyplot as plt
-import os
-import numpy as np
-from pathlib import Path
 
 # 
 ########################################################################
 # Definições Gerais
 ########################################################################
 #
-NomeImagem  = "Lapis.jpg"
+NomeImagem = "Lapis.jpg"
 NomeDiagrama = "DiagramaHSV.png"
-dirRaiz = Path.home()
-dirBase = "Atividades/LocalCV"
-dirImagem = "Imagens"  
-dirCaminhoImagem = str(Path(dirRaiz, dirBase, dirImagem, NomeImagem))
-dirCaminhoDiagrama = str(Path(dirRaiz, dirBase, dirImagem, NomeDiagrama))
+dirAula = "1.0-Processamento de Imagem/1.800-Decompondo Imagem em Canais"
+dirCaminhoImagem = f"./Imagens/{NomeImagem}"
+dirCaminhoDiagrama = f"./Imagens/{NomeDiagrama}"
 
 # 
 ########################################################################
@@ -36,18 +42,17 @@ ImgDiagrama = cv.imread ( dirCaminhoDiagrama, cv.IMREAD_COLOR)
 ########################################################################
 #
 if ImagemColorida is None:
-    os.system ("clear")
+    
     print( "Não Foi Localizada a Imagem : ", NomeImagem)
     exit ()
 
 if ImgDiagrama is None:
-    os.system ("clear")
     print( "Não Foi Localizada a Imagem : ", NomeDiagrama)
     exit ()
 
 # 
 ########################################################################
-# Transformando para o Padrào HSV
+# Transformando para o Padrào HSV 
 ########################################################################
 #
 imgRGB = cv.cvtColor(ImagemColorida, cv.COLOR_BGR2RGB)
@@ -58,11 +63,10 @@ imgHSV = cv.cvtColor(imgRGB, cv.COLOR_RGB2HSV)
 # Decompondo a Imagem nos Diferentes Canais
 ########################################################################
 #
-Matiz, Saturacao, Valor = cv.split(imgHSV)
-
+Matiz, Saturacao, Valor = cv.split(imgHSV) # O cv.split separa as camadas ou seja 3 matrizes cada uma com seus respectivos valores, no caso de matiz, saturação valor
 # 
 ########################################################################
-# Convertendo para Matplotlib
+# Convertendo para Matplotlib, ou seja. para RGB
 ########################################################################
 #
 ImagemColorida = cv.cvtColor(ImagemColorida, cv.COLOR_BGR2RGB)

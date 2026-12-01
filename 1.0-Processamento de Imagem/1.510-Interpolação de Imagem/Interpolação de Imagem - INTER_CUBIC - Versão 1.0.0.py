@@ -1,3 +1,17 @@
+# Método: INTER_CUBIC (bicúbica)
+# Como funciona: para cada pixel novo, olha os 4×4 = 16 pixels antigos mais próximos e
+# faz uma média ponderada. Os pesos vêm de uma curva de grau 3 (um polinômio cúbico,
+# daí o nome). É como ligar vários pontos com uma curva suave em vez de retas: os
+# pixels mais próximos pesam mais, e a transição de cor fica mais natural.
+# O que observar:
+#   - ×2: é um dos melhores para AMPLIAR. Fica mais nítido que o INTER_LINEAR, e as
+#     bordas, como o contorno da íris, ficam mais bem definidas. Em bordas com muito
+#     contraste pode aparecer um leve contorno claro (halo), efeito da curva.
+#   - ×½: dá um resultado bom, mas NÃO é o recomendado para reduzir. Em reduções
+#     maiores (×¼, por exemplo), detalhes finos podem serrilhar. Para reduzir,
+#     prefira o INTER_AREA.
+# Custo: mais lento que o NEAREST e o LINEAR, porque faz contas com 16 pixels por ponto.
+
 # 
 ########################################################################
 # Importação das Bibliotecas Necessárias
@@ -6,13 +20,14 @@
 import cv2 as cv
 import matplotlib.pyplot as plt
 
+
 # 
 ########################################################################
 # Funções de Apoio
 ########################################################################
 #
 def CenarioInterpolacaoImagem ( imgOriginal, imgDobro, imgMetade, strTituloDobro, strTituloMetade ):
-    Grafico = plt.figure()
+    Grafico = plt.figure( )
 
     Grafico.add_subplot(1,3,1)
     plt.imshow(imgOriginal )
@@ -51,7 +66,6 @@ dirCaminhoImagem = f"./Imagens/{NomeImagem}"
 ########################################################################
 #
 imgBase = cv.imread ( dirCaminhoImagem, cv.IMREAD_COLOR)
-
 # 
 ########################################################################
 # Checando se a Imagem Foi Lida com Sucesso
@@ -60,22 +74,22 @@ imgBase = cv.imread ( dirCaminhoImagem, cv.IMREAD_COLOR)
 if imgBase is None:
    print( "Não Foi Localizada a Imagem : ", NomeImagem)
    exit ()
+
 # 
 ########################################################################
 # Convertendo de BGR para RGB
 ########################################################################
 #
 imgBase = cv.cvtColor ( imgBase, cv.COLOR_BGR2RGB )
-
 # 
 ########################################################################
 # Executa o Aumento e Redução da Imagem
 ########################################################################
 #
-#Agora utilizando o método de interpolação INTER_LANCZOS4, que é recomendado para aumento de imagens, pois utiliza uma média ponderada dos pixels vizinhos para calcular o valor do pixel na imagem aumentada, resultando em uma imagem mais nítida e detalhada.
+#Agora o método de interpolação INTER_CUBIC é recomendado para redução de imagens, pois utiliza uma média dos pixels vizinhos para calcular o valor do pixel na imagem reduzida, resultando em uma imagem mais suave e menos pixelada.
 CenarioInterpolacaoImagem ( imgBase,
-                            EscalaImagemProporcao(imgBase,2,2,cv.INTER_LANCZOS4),
-                            EscalaImagemProporcao(imgBase,.5,.5,cv.INTER_LANCZOS4),
+                            EscalaImagemProporcao(imgBase,2,2,cv.INTER_CUBIC),
+                            EscalaImagemProporcao(imgBase,.5,.5,cv.INTER_CUBIC),
                             "2 x Original",
                             "1/2 x Original")
 

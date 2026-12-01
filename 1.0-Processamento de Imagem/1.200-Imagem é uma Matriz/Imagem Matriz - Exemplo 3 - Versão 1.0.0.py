@@ -19,7 +19,7 @@ NomeOutput1 = "AdicaoOutMatplotlib01.png"
 NomeOutput2 = "AdicaoOutMatplotlib02.png"
 dirOutput  = "Output"
 NomeImagem = "Adicao.png"
-dirAula = "1.0-Processamento de Imagem/0020.0-Imagem é uma Matriz"
+dirAula = "1.0-Processamento de Imagem/1.200-Imagem é uma Matriz"
 dirCaminhoImagem = f"./Imagens/{NomeImagem}"
 dirCaminhoOutput1 = f"./{dirAula}/{dirOutput}/{NomeOutput1}"
 dirCaminhoOutput2 = f"./{dirAula}/{dirOutput}/{NomeOutput2}"
@@ -101,7 +101,7 @@ for iAux in range(iLinhas): # Só escrevendo os valores dos pixel na imagem tal 
 # Grafico.set_axis_off()
 Figura2.tight_layout()
 Figura2.savefig(dirCaminhoOutput2)
-plt.savefig("1.0-Processamento de Imagem/0020.0-Imagem é uma Matriz/Output/saida_Imagem_Matriz.png")  
+plt.savefig("1.0-Processamento de Imagem/1.200-Imagem é uma Matriz/Output/saida_Imagem_Matriz.png")  
 
 ########################################################################
 # FIM DO PROGRAMA

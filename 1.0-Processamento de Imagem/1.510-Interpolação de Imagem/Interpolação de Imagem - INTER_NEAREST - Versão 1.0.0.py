@@ -1,3 +1,17 @@
+# Método: INTER_NEAREST (vizinho mais próximo)
+# Como funciona: é o mais simples. Para cada pixel novo, procura o pixel antigo mais
+# próximo e COPIA a cor dele, sem fazer nenhuma média.
+# O que observar:
+#   - ×2: cada pixel antigo vira um bloco de 2×2 pixels iguais. A imagem fica
+#     "quadriculada", como pixel art, e as curvas (como o contorno da íris) viram
+#     degraus.
+#   - ×½: de cada bloco de 2×2 pixels, só 1 é mantido e os outros 3 são descartados.
+#     Detalhes finos como os cílios podem ficar falhados ou sumir, e as bordas ficam
+#     serrilhadas.
+# Custo: é o mais RÁPIDO, porque não faz conta nenhuma. Também é o único que não cria
+# cores novas, por isso é usado quando os valores não podem ser misturados, como numa
+# máscara preto e branco ou num mapa em que cada cor representa uma categoria.
+
 # 
 ########################################################################
 # Importação das Bibliotecas Necessárias
@@ -5,15 +19,15 @@
 #
 import cv2 as cv
 import matplotlib.pyplot as plt
+
 # 
 ########################################################################
 # Funções de Apoio
 ########################################################################
 #
 
-#Plotando todas as imagens em um mesmo gráfico, lado a lado, com o título de cada imagem
 def CenarioInterpolacaoImagem ( imgOriginal, imgDobro, imgMetade, strTituloDobro, strTituloMetade ):
-    Grafico = plt.figure()
+    Grafico = plt.figure( )
 
     Grafico.add_subplot(1,3,1)
     plt.imshow(imgOriginal )
@@ -26,12 +40,11 @@ def CenarioInterpolacaoImagem ( imgOriginal, imgDobro, imgMetade, strTituloDobro
     Grafico.add_subplot(1,3,3)
     plt.imshow(imgMetade )
     plt.title(strTituloMetade)
-
-    plt.tight_layout()    
+    
+    plt.tight_layout()
     plt.show ()
     return ()
-
-#Redimensionando a imagem com base nos fatores de escala fx e fy, utilizando o método de interpolação especificado
+      
 def EscalaImagemProporcao (imgOriginal, EscalaX, EscalaY, MetodoInterpolacao ):   
     return (cv.resize ( imgOriginal,
                         None,
@@ -46,6 +59,7 @@ def EscalaImagemProporcao (imgOriginal, EscalaX, EscalaY, MetodoInterpolacao ):
 #
 NomeImagem  = "Olho.png"
 dirCaminhoImagem = f"./Imagens/{NomeImagem}"
+
 # 
 ########################################################################
 # Lendo e Reduzindo a Imagem
@@ -61,7 +75,6 @@ imgBase = cv.imread ( dirCaminhoImagem, cv.IMREAD_COLOR)
 if imgBase is None:
    print( "Não Foi Localizada a Imagem : ", NomeImagem)
    exit ()
-
 # 
 ########################################################################
 # Convertendo de BGR para RGB
@@ -74,16 +87,14 @@ imgBase = cv.cvtColor ( imgBase, cv.COLOR_BGR2RGB )
 # Executa o Aumento e Redução da Imagem
 ########################################################################
 #
-#interpolação INTER_AREA é recomendada para redução de imagens, pois utiliza uma média dos pixels vizinhos para calcular o valor do pixel 
-# na imagem reduzida, resultando em uma imagem mais suave e menos pixelada.
-
+#Agora utilizando o método de interpolação INTER_NEAREST, que é o método mais simples e rápido, mas pode resultar em imagens pixeladas e com perda de detalhes.
 CenarioInterpolacaoImagem ( imgBase,
-                            EscalaImagemProporcao(imgBase,2,2,cv.INTER_AREA), 
-                            EscalaImagemProporcao(imgBase,.5,.5,cv.INTER_AREA),
+                            EscalaImagemProporcao(imgBase,2,2,cv.INTER_NEAREST),
+                            EscalaImagemProporcao(imgBase,.5,.5,cv.INTER_NEAREST),
                             "2 x Original",
                             "1/2 x Original")
 
 ########################################################################
 # FIM DO PROGRAMA
 ########################################################################
-# 	
+# 						  

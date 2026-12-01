@@ -135,7 +135,7 @@ plt.imshow(MatrizCentro, cmap='viridis', vmin=0, vmax=255)
 plt.title("Centro\nMatriz[96:160, 96:160]")
 plt.tight_layout()
 plt.show()
-plt.savefig("1.0-Processamento de Imagem/0020.0-Imagem é uma Matriz/Output/saida_Imagem_Matriz_Intensidade.png") 
+plt.savefig("1.0-Processamento de Imagem/1.200-Imagem é uma Matriz/Output/saida_Imagem_Matriz_Intensidade.png") 
 ########################################################################
 # FIM DO PROGRAMA
 ########################################################################

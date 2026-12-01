@@ -8,7 +8,6 @@
 import cv2 as cv
 from skimage import io
 from skimage.util import img_as_ubyte   # local oficial da função no scikit-image
-import matplotlib.pyplot as plt
 
 ########################################################################
 # Definições Gerais

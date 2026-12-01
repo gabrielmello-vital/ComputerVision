@@ -17,7 +17,7 @@ from skimage.morphology import (footprint_rectangle, diamond, disk,octagon, star
 # Definições Gerais
 ########################################################################
 
-dirAula = "./1.0-Processamento de Imagem/0021.0-Operações Usando NumPy/"
+dirAula = "./1.0-Processamento de Imagem/1.300-Operações Usando NumPy/"
 NomeOutput = "Operações Usando Numpy - Exemplo 2.png"
 dirCaminhoOutput = dirAula + "Output/" + NomeOutput
 

@@ -26,10 +26,8 @@ def LimpaTerminal ():
 #
 NomeImagem  = "Girassol.png"
 NomeJanela = "Imagem Base"
-dirRaiz = Path.home()
-dirBase = "/home/asoares/Insync/alexandre.asoares@gmail.com/OneDrive/Atividades/LocalCV"
-dirImagem = "Imagens"  
-dirCaminhoImagem = str(Path(dirRaiz, dirBase, dirImagem, NomeImagem))
+dirImagem = "./Imagens"  
+dirCaminhoImagem = f'./{NomeImagem}/{dirImagem}'
 
 # 
 ########################################################################

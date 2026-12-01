@@ -1,93 +1,97 @@
 ========================================================================
 COMO PREPARAR O AMBIENTE PARA RODAR OS EXEMPLOS
 ========================================================================
-
+ 
 O que precisa estar instalado antes:
   - Python 3 (https://www.python.org/downloads/)
   - VS Code com a extensão "Python" (da Microsoft)
-
-As bibliotecas usadas nos exemplos são:
+ 
+As bibliotecas usadas nos exemplos estão listadas no arquivo
+requirements.txt, na raiz do repositório (pasta ComputerVision):
   numpy          -> operações com matrizes (a imagem é uma matriz)
   matplotlib     -> mostrar e salvar as imagens e gráficos
   scikit-image   -> imagens de exemplo (ex.: data.camera())
   opencv-python  -> processamento de imagem (cv2)
-
-Elas são instaladas dentro de um ambiente virtual (.venv): uma pasta
-só deste projeto, que não mexe no Python do computador. A pasta .venv
-já está no .gitignore, então não vai para o repositório.
-
+ 
+Atenção: o nome usado para INSTALAR nem sempre é o mesmo do import:
+  import cv2      -> instala opencv-python
+  import skimage  -> instala scikit-image
+ 
+As bibliotecas são instaladas dentro de um ambiente virtual (.venv):
+uma pasta só deste projeto, que não mexe no Python do computador.
+A pasta .venv já está no .gitignore, então não vai para o repositório.
+ 
 ------------------------------------------------------------------------
 PASSO 1 - Abrir a pasta certa
 ------------------------------------------------------------------------
 No VS Code: File > Open Folder > escolha a pasta ComputerVision
-(a raiz do repositório, NÃO a pasta de uma aula).
-
+(a raiz do repositório, NÃO a pasta de uma aula nem a pasta Tutorial).
+ 
 Abra o terminal: Terminal > New Terminal.
-
+ 
 ------------------------------------------------------------------------
 PASSO 2 - Criar o ambiente e instalar as bibliotecas
 ------------------------------------------------------------------------
-
+ 
 >> LINUX (Ubuntu)
-
+ 
     python3 -m venv .venv
     source .venv/bin/activate
-    pip install numpy matplotlib scikit-image opencv-python
-
+    pip install -r requirements.txt
+ 
   Se o primeiro comando der erro de "ensurepip" ou "venv", instale o
-  pacote que falta e repita os comandos:
-
+  pacote que falta (o nome exato aparece na mensagem de erro, por
+  exemplo python3-venv ou python3.14-venv) e repita os comandos:
+ 
     sudo apt install python3-venv
-
+ 
 >> WINDOWS (PowerShell)
-
+ 
     py -m venv .venv
     .venv\Scripts\activate
-    pip install numpy matplotlib scikit-image opencv-python
-
+    pip install -r requirements.txt
+ 
   Se aparecer erro dizendo que a execução de scripts está desabilitada,
   rode o comando abaixo uma vez e tente ativar de novo:
-
+ 
     Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
-
+ 
 Quando o ambiente está ativo, aparece (.venv) no começo da linha do
-terminal.
-
+terminal. SEM o (.venv), o pip tenta instalar no Python do computador
+e dá erro (no Linux, a mensagem é "externally-managed-environment").
+Nesse caso, ative o ambiente (segunda linha acima) e rode o pip de novo.
+ 
 ------------------------------------------------------------------------
 PASSO 3 - Avisar o VS Code qual Python usar
 ------------------------------------------------------------------------
 Ctrl+Shift+P > "Python: Select Interpreter" > escolha o que tem
 .venv no caminho.
-
+ 
 ------------------------------------------------------------------------
 PASSO 4 - Testar
 ------------------------------------------------------------------------
 No terminal (com o .venv ativo):
-
+ 
     python -c "import numpy, matplotlib, skimage, cv2; print('Tudo certo!')"
-
+ 
 Se aparecer "Tudo certo!", é só abrir qualquer exemplo e rodar com o
 botão de play.
-
+ 
 ------------------------------------------------------------------------
 IMPORTANTE
 ------------------------------------------------------------------------
-- Os caminhos dos exemplos começam com "./" (ex.: "./Imagens/Adicao.png"),
-  que quer dizer "a partir da pasta ComputerVision". Por isso o VS Code
-  ou o terminal precisam estar abertos na raiz do repositório.
-  Se aparecer "Não Foi Localizada a Imagem" ou "No such file or
-  directory", confira isso primeiro.
-
+- Rode todo programa a partir da pasta ComputerVision, porque os
+  caminhos das imagens nos exemplos (como ./Imagens/Adicao.png) partem
+  dela. Exemplo, estando na pasta ComputerVision e com o .venv ativo:
+ 
+    python "1.0-Processamento de Imagem/1.200-Imagem é uma Matriz/Imagem Matriz - Exemplo 1 - Versão 1.0.0.py"
+ 
+  As aspas são obrigatórias porque o caminho tem espaços.
+ 
 - Erro "No module named ..." quer dizer que o VS Code está usando outro
   Python. Refaça o Passo 3.
-
+ 
 - Ao abrir um terminal novo, ative o ambiente de novo (segunda linha do
   Passo 2). Para sair do ambiente: deactivate
-
+ 
 ========================================================================
-
-##Requirements
-numpy
-matplotlib
-scikit-image
-opencv-python

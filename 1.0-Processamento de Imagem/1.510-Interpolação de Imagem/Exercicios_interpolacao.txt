@@ -1,0 +1,151 @@
+Para esta lista, crie sua própria pasta e siga os mesmos procedimentos descritos no Aviso.txt,
+ou crie uma pasta dentro de cada módulo e faça ali os seus arquivos para responder aos exercícios.
+
+Antes de começar, instale as bibliotecas como explicado no COMO_RODAR.txt.
+
+Lembre: rode os programas sempre a partir da pasta ComputerVision (por causa do caminho ./Imagens/).
+
+Lembrete rápido do cv.resize:
+   cv.resize(imagem, (0,0), fx=..., fy=..., interpolation=...)   -> tamanho calculado pelos fatores
+   cv.resize(imagem, (largura, altura), interpolation=...)       -> tamanho exato
+   fx = fator da largura (horizontal)    fy = fator da altura (vertical)
+   0.5 = metade    1 = igual    2 = dobro
+
+###############################################################################
+
+Exercício 1 — Ampliando: NEAREST contra CUBIC
+Ao ampliar, é preciso "inventar" pixels novos. Aqui você vai comparar o método mais
+simples (INTER_NEAREST, que só copia o pixel mais próximo) com um método que faz
+média ponderada de 16 vizinhos (INTER_CUBIC).
+
+import cv2 as cv
+import matplotlib.pyplot as plt
+
+NomeImagem = "Olho.png"
+
+imgBase = cv.imread("./Imagens/" + NomeImagem, cv.IMREAD_COLOR)
+
+if imgBase is None:
+   print("Não Foi Localizada a Imagem : ", NomeImagem)
+   exit()
+
+imgBase = cv.cvtColor(imgBase, cv.COLOR_BGR2RGB)
+
+# TODO 1: crie a imgNearest, 4 vezes maior (fx = 4 e fy = 4), usando cv.INTER_NEAREST
+
+# TODO 2: crie a imgCubic, também 4 vezes maior, usando cv.INTER_CUBIC
+
+Grafico = plt.figure(figsize=(10, 4))
+
+Grafico.add_subplot(1, 2, 1)
+plt.imshow(imgNearest)
+plt.title("INTER_NEAREST")
+
+Grafico.add_subplot(1, 2, 2)
+plt.imshow(imgCubic)
+plt.title("INTER_CUBIC")
+
+Grafico.tight_layout()
+plt.show()
+
+Dica: as duas imagens vão aparecer do mesmo tamanho na janela, porque o Matplotlib
+ajusta cada uma ao seu quadro. Use a lupa da janela e dê zoom na mesma região das duas
+(a borda da íris, por exemplo). Qual delas ficou "quadriculada"? Por quê?
+
+###############################################################################
+
+Exercício 2 — Reduzindo demais: LINEAR contra AREA
+Ao reduzir muito uma imagem, alguns métodos "pulam" pixels e detalhes finos podem sumir.
+Para ver isso de perto, vamos usar uma imagem de uma linha só, com 8 pixels pretos (0)
+e uma listra fina clara (255) na posição 3, como se fosse um cílio.
+
+import numpy as np
+import cv2 as cv
+
+imgLinha = np.array([[0, 0, 0, 255, 0, 0, 0, 0]], dtype=np.uint8)
+
+# TODO 1: crie a imgLinear reduzindo a imgLinha para 2 pixels de largura e 1 de altura,
+#         usando cv.INTER_LINEAR
+
+# TODO 2: crie a imgArea com a mesma redução, usando cv.INTER_AREA
+
+print("Original     :", imgLinha)
+print("INTER_LINEAR :", imgLinear)
+print("INTER_AREA   :", imgArea)
+
+Dica: o tamanho vai como (largura, altura), então aqui é (2, 1).
+Cada pixel novo "representa" 4 pixels antigos. O INTER_LINEAR só olha os 2 vizinhos
+mais próximos do ponto onde o pixel novo cai; o INTER_AREA faz a média dos 4.
+Depois de rodar, mude a listra de lugar (coloque o 255 na posição 1, 2 ou 7) e rode
+de novo. Em qual dos dois métodos a listra às vezes some e às vezes aparece?
+Em qual ela sempre aparece, do mesmo jeito?
+
+###############################################################################
+
+Exercício 3 — Interpolação bilinear: a sua conta contra o OpenCV
+O INTER_LINEAR calcula a cor de um pixel novo usando os 4 pixels antigos em volta dele:
+primeiro faz a conta na horizontal (nas duas linhas) e depois na vertical.
+Você vai escrever essa conta em Python, e o próprio programa confere se ela bate com
+o resultado do OpenCV.
+
+#        A = 40  ──────────  B = 120
+#          │                   │
+#          │         ●         │
+#          │                   │
+#          │                   │
+#        C = 80  ──────────  D = 200
+#
+# O ponto novo ● está em x = 0.5 (no meio, entre a esquerda e a direita)
+# e em y = 0.25 (1/4 do caminho, de cima para baixo)
+
+import numpy as np
+import cv2 as cv
+
+A = 40
+B = 120
+C = 80
+D = 200
+x = 0.5
+y = 0.25
+
+# TODO 1: escreva a conta da linha de cima (entre A e B) e a da linha de baixo (entre C e D)
+cima = 0    # troque o 0 pela conta
+baixo = 0   # troque o 0 pela conta
+
+# TODO 2: escreva a conta do pixel novo, agora na vertical, entre cima e baixo
+final = 0   # troque o 0 pela conta
+
+print("Linha de cima :", cima)
+print("Linha de baixo:", baixo)
+print("Sua conta     :", final)
+
+# ----- Daqui para baixo não precisa mexer: o OpenCV faz a mesma conta -----
+# Os 4 pixels viram uma imagem 2x2, que é ampliada para 3 colunas e 4 linhas.
+# Nessa ampliação, o pixel da linha 1, coluna 1 cai exatamente no ponto ●.
+imgPequena = np.array([[A, B],
+                       [C, D]], dtype=np.uint8)
+
+imgGrande = cv.resize(imgPequena, (3, 4), interpolation=cv.INTER_LINEAR)
+
+print("OpenCV        :", imgGrande[1, 1])
+
+if abs(final - int(imgGrande[1, 1])) < 1:
+   print("Bateu! A sua conta é a mesma do INTER_LINEAR.")
+else:
+   print("Não bateu. Confira as contas do TODO 1 e do TODO 2.")
+
+print("Imagem ampliada pelo OpenCV:")
+print(imgGrande)
+
+Dica: a conta de "achar um valor na reta" entre dois valores P e Q é
+   (1 - t) * P + t * Q
+onde t é a posição do ponto (0 = em cima do P, 1 = em cima do Q, 0.5 = no meio).
+Na horizontal, o t é o x. Na vertical, o t é o y.
+
+Depois que bater, troque A, B, C e D por outros valores entre 0 e 255 e rode de novo.
+Se a sua conta estiver certa, ela continua batendo com qualquer valor.
+(Às vezes a sua conta dá um número quebrado, como 117.5, e o OpenCV mostra 117 ou 118:
+ele guarda os pixels como números inteiros, então arredonda.)
+
+Olhe também a matriz impressa no final: em que posições [linha, coluna] aparecem os
+valores da sua "cima" e da sua "baixo"?

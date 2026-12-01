@@ -15,8 +15,9 @@ import matplotlib.pyplot as plt
 NomeImagem = "Homem.jpg"
 dirCaminhoImagem = "./Imagens/" + NomeImagem
 
-TamanhoBloco = 20   # tamanho de cada "pixelzão", em pixels (maior = mais pixelado)
+TamanhoBloco = 20  # tamanho de cada "pixelzão", em pixels (maior = mais pixelado)
 
+##Colocar Imagens com 20 40 e 60
 
 ########################################################################
 # Lendo a Imagem

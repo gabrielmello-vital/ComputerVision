@@ -134,7 +134,7 @@ plt.imshow(cv.cvtColor(MatrizCentro, cv.COLOR_BGR2RGB))
 plt.title("Centro\nImagemMatriz[96:160, 96:160]")
 plt.tight_layout()
 plt.show()
-plt.savefig("1.0-Processamento de Imagem/0020.0-Imagem é uma Matriz/Output/saida_Imagem_Matriz.png") 
+plt.savefig("1.0-Processamento de Imagem/1.200-Imagem é uma Matriz/Output/saida_Imagem_Matriz.png") 
 ########################################################################
 # FIM DO PROGRAMA
 ########################################################################
