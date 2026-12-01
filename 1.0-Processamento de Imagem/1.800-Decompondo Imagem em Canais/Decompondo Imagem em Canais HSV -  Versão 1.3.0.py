@@ -13,6 +13,7 @@
 # Importação das Bibliotecas Necessárias
 ########################################################################
 #
+#todo repensar o exemplo do cone
 import cv2 as cv
 import matplotlib.pyplot as plt
 
