@@ -1,3 +1,6 @@
+# O HSV( Hue Saturations Value) basicamete descreve de outra forma cor, por exemplo o RGB diz o quanto há de vermelho, ver e azul
+# Já o HSV vai dizar a cor o quanto é saturada ou seja uma escala de cinza e o brilho dela.
+
 # 
 ########################################################################
 # Importação das Bibliotecas Necessárias
@@ -5,22 +8,17 @@
 #
 import cv2 as cv
 import matplotlib.pyplot as plt
-import os
-import numpy as np
-from pathlib import Path
 
 # 
 ########################################################################
 # Definições Gerais
 ########################################################################
 #
-NomeImagem  = "Lapis.jpg"
+NomeImagem = "Lapis.jpg"
 NomeDiagrama = "DiagramaHSV.png"
-dirRaiz = Path.home()
-dirBase = "Atividades/LocalCV"
-dirImagem = "Imagens"  
-dirCaminhoImagem = str(Path(dirRaiz, dirBase, dirImagem, NomeImagem))
-dirCaminhoDiagrama = str(Path(dirRaiz, dirBase, dirImagem, NomeDiagrama))
+dirAula = "1.0-Processamento de Imagem/1.800-Decompondo Imagem em Canais"
+dirCaminhoImagem = f"./Imagens/{NomeImagem}"
+dirCaminhoDiagrama = f"./Imagens/{NomeDiagrama}"
 
 # 
 ########################################################################
@@ -36,18 +34,17 @@ ImgDiagrama = cv.imread ( dirCaminhoDiagrama, cv.IMREAD_COLOR)
 ########################################################################
 #
 if ImagemColorida is None:
-    os.system ("clear")
+    
     print( "Não Foi Localizada a Imagem : ", NomeImagem)
     exit ()
 
 if ImgDiagrama is None:
-    os.system ("clear")
     print( "Não Foi Localizada a Imagem : ", NomeDiagrama)
     exit ()
 
 # 
 ########################################################################
-# Transformando para o Padrào HSV
+# Transformando para o Padrào HSV 
 ########################################################################
 #
 imgRGB = cv.cvtColor(ImagemColorida, cv.COLOR_BGR2RGB)
@@ -58,11 +55,10 @@ imgHSV = cv.cvtColor(imgRGB, cv.COLOR_RGB2HSV)
 # Decompondo a Imagem nos Diferentes Canais
 ########################################################################
 #
-Matiz, Saturacao, Valor = cv.split(imgHSV)
-
+Matiz, Saturacao, Valor = cv.split(imgHSV) # O cv.split separa as camadas ou seja 3 matrizes cada uma com seus respectivos valores, no caso de matiz, saturação valor
 # 
 ########################################################################
-# Convertendo para Matplotlib
+# Convertendo para Matplotlib, ou seja. para RGB
 ########################################################################
 #
 ImagemColorida = cv.cvtColor(ImagemColorida, cv.COLOR_BGR2RGB)
