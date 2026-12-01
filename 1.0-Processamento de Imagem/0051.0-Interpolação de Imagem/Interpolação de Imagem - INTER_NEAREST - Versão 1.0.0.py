@@ -4,22 +4,13 @@
 ########################################################################
 #
 import cv2 as cv
-import numpy as np
 import matplotlib.pyplot as plt
-import os
-from pathlib import Path
 
 # 
 ########################################################################
 # Funções de Apoio
 ########################################################################
 #
-def LimpaTerminal ():
-    if os.name == "nt":
-       _ = os.system( "cls" )
-    else:
-      _ = os.system( "clear ")
-    return ()
 
 def CenarioInterpolacaoImagem ( imgOriginal, imgDobro, imgMetade, strTituloDobro, strTituloMetade ):
     Grafico = plt.figure( )
@@ -53,10 +44,7 @@ def EscalaImagemProporcao (imgOriginal, EscalaX, EscalaY, MetodoInterpolacao ):
 ########################################################################
 #
 NomeImagem  = "Olho.png"
-dirRaiz = Path.home()
-dirBase = "Atividades/LocalCV"
-dirImagem = "Imagens"  
-dirCaminhoImagem = str(Path(dirRaiz, dirBase, dirImagem, NomeImagem))
+dirCaminhoImagem = f"./Imagens/{NomeImagem}"
 
 # 
 ########################################################################
@@ -71,13 +59,11 @@ imgBase = cv.imread ( dirCaminhoImagem, cv.IMREAD_COLOR)
 ########################################################################
 #
 if imgBase is None:
-   LimpaTerminal ()
    print( "Não Foi Localizada a Imagem : ", NomeImagem)
    exit ()
-
 # 
 ########################################################################
-# Convertendo para Matplotlib
+# Convertendo de BGR para RGB
 ########################################################################
 #
 imgBase = cv.cvtColor ( imgBase, cv.COLOR_BGR2RGB )
@@ -87,6 +73,7 @@ imgBase = cv.cvtColor ( imgBase, cv.COLOR_BGR2RGB )
 # Executa o Aumento e Redução da Imagem
 ########################################################################
 #
+#Agora utilizando o método de interpolação INTER_NEAREST, que é o método mais simples e rápido, mas pode resultar em imagens pixeladas e com perda de detalhes.
 CenarioInterpolacaoImagem ( imgBase,
                             EscalaImagemProporcao(imgBase,2,2,cv.INTER_NEAREST),
                             EscalaImagemProporcao(imgBase,.5,.5,cv.INTER_NEAREST),

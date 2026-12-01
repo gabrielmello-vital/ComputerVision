@@ -4,23 +4,14 @@
 ########################################################################
 #
 import cv2 as cv
-import numpy as np
 import matplotlib.pyplot as plt
-import os
-from pathlib import Path
+
 
 # 
 ########################################################################
 # Funções de Apoio
 ########################################################################
 #
-def LimpaTerminal ():
-    if os.name == "nt":
-       _ = os.system( "cls" )
-    else:
-      _ = os.system( "clear ")
-    return ()
-
 def CenarioInterpolacaoImagem ( imgOriginal, imgDobro, imgMetade, strTituloDobro, strTituloMetade ):
     Grafico = plt.figure( )
 
@@ -53,10 +44,7 @@ def EscalaImagemProporcao (imgOriginal, EscalaX, EscalaY, MetodoInterpolacao ):
 ########################################################################
 #
 NomeImagem  = "Olho.png"
-dirRaiz = Path.home()
-dirBase = "Atividades/LocalCV"
-dirImagem = "Imagens"  
-dirCaminhoImagem = str(Path(dirRaiz, dirBase, dirImagem, NomeImagem))
+dirCaminhoImagem = f"./Imagens/{NomeImagem}"
 
 # 
 ########################################################################
@@ -64,29 +52,27 @@ dirCaminhoImagem = str(Path(dirRaiz, dirBase, dirImagem, NomeImagem))
 ########################################################################
 #
 imgBase = cv.imread ( dirCaminhoImagem, cv.IMREAD_COLOR)
-
 # 
 ########################################################################
 # Checando se a Imagem Foi Lida com Sucesso
 ########################################################################
 #
 if imgBase is None:
-   LimpaTerminal ()
    print( "Não Foi Localizada a Imagem : ", NomeImagem)
    exit ()
 
 # 
 ########################################################################
-# Convertendo para Matplotlib
+# Convertendo de BGR para RGB
 ########################################################################
 #
 imgBase = cv.cvtColor ( imgBase, cv.COLOR_BGR2RGB )
-
 # 
 ########################################################################
 # Executa o Aumento e Redução da Imagem
 ########################################################################
 #
+#Agora o método de interpolação INTER_CUBIC é recomendado para redução de imagens, pois utiliza uma média dos pixels vizinhos para calcular o valor do pixel na imagem reduzida, resultando em uma imagem mais suave e menos pixelada.
 CenarioInterpolacaoImagem ( imgBase,
                             EscalaImagemProporcao(imgBase,2,2,cv.INTER_CUBIC),
                             EscalaImagemProporcao(imgBase,.5,.5,cv.INTER_CUBIC),
