@@ -1,0 +1,23 @@
+Exercício 3 — Pintando quadrados com um laço
+Na aula, cada faixa foi escrita numa linha separada (13 linhas de código!). Aqui vamos usar um truque:
+pintar quadrados cheios, do maior para o menor. Como quem pinta por último vence, cada quadrado novo
+cobre o centro do anterior e sobra só uma "moldura" de cada cor.
+ 
+import numpy as np
+import matplotlib.pyplot as plt
+ 
+Matriz = np.zeros((200, 200), dtype=np.uint8)
+espessura = 20
+intensidades = [40, 80, 120, 160, 200]
+ 
+for k in range(5):
+    inicio = 0   # TODO: onde o quadrado k começa?
+    fim    = 0   # TODO: onde o quadrado k termina?
+    Matriz[inicio:fim, inicio:fim] = intensidades[k]
+ 
+# TODO: imprima Matriz[10, 100], Matriz[30, 30] e Matriz[100, 100]
+ 
+plt.imshow(Matriz, cmap='gray', vmin=0, vmax=255)
+plt.show()
+ 
+Dica: para k = 0 o quadrado vai de 0 a 200; para k = 1, de 20 a 180; para k = 2, de 40 a 160...

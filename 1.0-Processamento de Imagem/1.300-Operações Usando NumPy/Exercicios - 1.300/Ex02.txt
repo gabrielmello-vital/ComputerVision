@@ -1,0 +1,21 @@
+Exercício 2 — Grade de retas
+Na aula, as linhas eram diagonais. Agora desenhe uma grade de retas pretas:
+linhas horizontais e verticais, a cada 64 pixels.
+
+import numpy as np
+import matplotlib.pyplot as plt
+from skimage import data
+
+imgCamera = data.camera()
+Posicoes = np.arange(0, 512, 64)   # 0, 64, 128, ..., 448
+print(Posicoes)
+
+# TODO 1: pinte de preto as LINHAS dessas posições (retas horizontais)
+
+# TODO 2: pinte de preto as COLUNAS dessas posições (retas verticais)
+
+plt.imshow(imgCamera, cmap="gray", vmin=0, vmax=255)
+plt.show()
+
+Dica: imgCamera[5, :] = 0 pinta a linha 5 inteira e imgCamera[:, 5] = 0 pinta a coluna 5 inteira.
+No lugar do 5 você pode colocar o vetor Posicoes.

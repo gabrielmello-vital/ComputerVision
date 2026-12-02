@@ -1,0 +1,14 @@
+Exercício 5 — Desafio: tabuleiro de xadrez
+ 
+Escreva um programa que:
+1. Crie uma imagem em tons de cinza de 200×200, toda preta.
+2. Desenhe um tabuleiro de xadrez de 8×8 casas, cada casa com 25×25 pixels, alternando branco (255)
+   e preto (0). A casa do canto superior esquerdo deve ser branca.
+3. Crie uma cópia invertida do tabuleiro.
+4. Mostre o tabuleiro e o invertido lado a lado.
+ 
+Dicas:
+• Use um for para as 8 linhas de casas e outro para as 8 colunas de casas.
+• A casa da linha l e coluna c começa no pixel (l * 25, c * 25).
+• Olhe para a soma l + c: o que ela tem de especial nas casas brancas?
+ 

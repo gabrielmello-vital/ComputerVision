@@ -1,0 +1,21 @@
+Exercício 4 — Bandeiras em BGR
+Objetivo: criar imagens coloridas (3 camadas) e ver na prática por que o cvtColor existe.
+Lembre: no OpenCV a ordem é (B, G, R). Então (0, 0, 255) é vermelho e (255, 0, 0) é azul.
+ 
+import cv2 as cv
+import numpy as np
+import matplotlib.pyplot as plt
+ 
+Franca = np.zeros((90, 150, 3), dtype=np.uint8)
+# TODO 1: 3 faixas VERTICAIS iguais: azul, branco, vermelho
+ 
+Alemanha = np.zeros((90, 150, 3), dtype=np.uint8)
+# TODO 2: 3 faixas HORIZONTAIS iguais: preto, vermelho, amarelo-ouro
+#         (amarelo-ouro em RGB é (255, 204, 0) -> converta para BGR!)
+ 
+# TODO 3: imprima Franca.shape, Franca.size e o pixel Franca[45, 10]
+ 
+# TODO 4: mostre 3 gráficos lado a lado:
+#   - França COM cv.cvtColor(..., cv.COLOR_BGR2RGB)
+#   - França SEM cvtColor
+#   - Alemanha COM cvtColor

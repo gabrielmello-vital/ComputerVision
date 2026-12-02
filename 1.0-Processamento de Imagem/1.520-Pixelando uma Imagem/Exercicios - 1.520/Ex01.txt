@@ -1,0 +1,39 @@
+Para esta lista, crie sua própria pasta e siga os mesmos procedimentos descritos no Aviso.txt (pasta 0020),
+ou crie uma pasta dentro de cada módulo e faça ali os seus arquivos para responder aos exercícios.
+
+Antes de começar, instale as bibliotecas como explicado no COMO_RODAR.txt (pasta 0021).
+
+Lembre: rode os programas sempre a partir da pasta ComputerVision (por causa do caminho ./Imagens/).
+
+###############################################################################
+
+Exercício 1 — Mais ou menos pixelado
+Na aula, cada bloco tinha 20 pixels. Quanto MAIOR o bloco, MAIS pixelada fica a imagem.
+Complete o programa e teste vários tamanhos de bloco.
+
+import cv2 as cv
+import matplotlib.pyplot as plt
+
+imgBase = cv.imread("./Imagens/Homem.jpg", cv.IMREAD_COLOR)
+
+if imgBase is None:
+   print("Não Foi Localizada a Imagem")
+   exit()
+
+TamanhoBloco = 20   # TODO 1: teste os valores 5, 40 e 80
+
+iAltura, iLargura = imgBase.shape[:2]
+BlocosLargura = max(1, iLargura // TamanhoBloco)
+BlocosAltura = max(1, iAltura // TamanhoBloco)
+
+imgPequena = cv.resize(imgBase, (BlocosLargura, BlocosAltura), interpolation=cv.INTER_AREA)
+
+# TODO 2: crie a imgResultado aumentando a imgPequena de volta para (iLargura, iAltura)
+#         usando interpolation=cv.INTER_NEAREST
+
+plt.imshow(cv.cvtColor(imgResultado, cv.COLOR_BGR2RGB))
+plt.title(f"Blocos de {TamanhoBloco} pixels")
+plt.show()
+
+Dica: a linha do TODO 2 é igual à linha do imgPequena, trocando a imagem, o tamanho
+e a interpolação. Com qual valor de TamanhoBloco a pessoa da foto fica irreconhecível?

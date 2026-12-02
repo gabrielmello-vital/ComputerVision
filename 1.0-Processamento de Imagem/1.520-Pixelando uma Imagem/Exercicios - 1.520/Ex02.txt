@@ -1,0 +1,37 @@
+Exercício 2 — Por que INTER_NEAREST?
+Na hora de aumentar a imagem, a aula usou cv.INTER_NEAREST. Veja o que acontece se
+usarmos cv.INTER_LINEAR no lugar.
+
+import cv2 as cv
+import matplotlib.pyplot as plt
+
+imgBase = cv.imread("./Imagens/Homem.jpg", cv.IMREAD_COLOR)
+
+if imgBase is None:
+   print("Não Foi Localizada a Imagem")
+   exit()
+
+iAltura, iLargura = imgBase.shape[:2]
+imgPequena = cv.resize(imgBase, (iLargura // 20, iAltura // 20), interpolation=cv.INTER_AREA)
+
+imgNearest = cv.resize(imgPequena, (iLargura, iAltura), interpolation=cv.INTER_NEAREST)
+
+# TODO 1: crie a imgLinear igual à linha de cima, mas com interpolation=cv.INTER_LINEAR
+
+Grafico = plt.figure(figsize=(10, 4))
+
+Grafico.add_subplot(1, 2, 1)
+plt.imshow(cv.cvtColor(imgNearest, cv.COLOR_BGR2RGB))
+plt.title("INTER_NEAREST")
+
+Grafico.add_subplot(1, 2, 2)
+plt.imshow(cv.cvtColor(imgLinear, cv.COLOR_BGR2RGB))
+plt.title("INTER_LINEAR")
+
+plt.tight_layout()
+plt.show()
+
+# TODO 2: escreva num comentário qual das duas parece "pixelada" e qual parece "borrada"
+
+Dica: o INTER_NEAREST copia o pixel mais próximo sem misturar cores; o INTER_LINEAR
+mistura as cores dos vizinhos.

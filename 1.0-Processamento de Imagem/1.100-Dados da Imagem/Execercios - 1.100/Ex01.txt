@@ -1,0 +1,10 @@
+Usando o programa "Dados da Imagem" como base, faça um programa que:
+
+
+1. Além da largura, altura e número de canais, mostre também:
+   • o total de pixels da imagem (largura × altura);
+   • o total de números guardados na matriz (largura × altura × canais)
+     → confira se bate com o valor de imgBase.size;
+   • o formato da imagem: "Paisagem" (mais larga que alta), "Retrato" (mais alta que larga)
+     ou "Quadrada".
+

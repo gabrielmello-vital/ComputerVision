@@ -1,0 +1,53 @@
+Para esta lista, crie sua própria pasta e siga os mesmos procedimentos descritos no Aviso.txt,
+ou crie uma pasta dentro de cada módulo e faça ali os seus arquivos para responder aos exercícios.
+
+Antes de começar, instale as bibliotecas como explicado no COMO_RODAR.txt.
+
+Lembre: rode os programas sempre a partir da pasta ComputerVision (por causa do caminho ./Imagens/).
+
+Lembrete rápido do cv.resize:
+   cv.resize(imagem, (0,0), fx=..., fy=..., interpolation=...)   -> tamanho calculado pelos fatores
+   cv.resize(imagem, (largura, altura), interpolation=...)       -> tamanho exato
+   fx = fator da largura (horizontal)    fy = fator da altura (vertical)
+   0.5 = metade    1 = igual    2 = dobro
+
+###############################################################################
+
+Exercício 1 — Ampliando: NEAREST contra CUBIC
+Ao ampliar, é preciso "inventar" pixels novos. Aqui você vai comparar o método mais
+simples (INTER_NEAREST, que só copia o pixel mais próximo) com um método que faz
+média ponderada de 16 vizinhos (INTER_CUBIC).
+
+import cv2 as cv
+import matplotlib.pyplot as plt
+
+NomeImagem = "Olho.png"
+
+imgBase = cv.imread("./Imagens/" + NomeImagem, cv.IMREAD_COLOR)
+
+if imgBase is None:
+   print("Não Foi Localizada a Imagem : ", NomeImagem)
+   exit()
+
+imgBase = cv.cvtColor(imgBase, cv.COLOR_BGR2RGB)
+
+# TODO 1: crie a imgNearest, 4 vezes maior (fx = 4 e fy = 4), usando cv.INTER_NEAREST
+
+# TODO 2: crie a imgCubic, também 4 vezes maior, usando cv.INTER_CUBIC
+
+Grafico = plt.figure(figsize=(10, 4))
+
+Grafico.add_subplot(1, 2, 1)
+plt.imshow(imgNearest)
+plt.title("INTER_NEAREST")
+
+Grafico.add_subplot(1, 2, 2)
+plt.imshow(imgCubic)
+plt.title("INTER_CUBIC")
+
+Grafico.tight_layout()
+plt.show()
+
+Dica: as duas imagens vão aparecer do mesmo tamanho na janela, porque o Matplotlib
+ajusta cada uma ao seu quadro. Use a lupa da janela e dê zoom na mesma região das duas
+(a borda da íris, por exemplo). Qual delas ficou "quadriculada"? Por quê?

@@ -1,0 +1,31 @@
+Para essa sequência de exercícios, crie sua própria pasta e siga os mesmos procedimentos descritos no Aviso.txt (pasta 0020),
+ou crie uma pasta dentro de cada módulo e faça ali os seus arquivos para responder aos exercícios.
+
+Antes de começar, instale as bibliotecas como explicado no COMO_RODAR.txt.
+
+Regra deste módulo: NÃO use for para alterar os pixels. Cada exercício se resolve com
+uma ou duas linhas de NumPy, igual ao Exemplo 1 da aula.
+
+###############################################################################
+
+Exercício 1 — Claros viram pretos
+Na aula, os pixels mais escuros que 87 viraram brancos:
+
+    Mascara = imgCamera < 87
+    imgCamera[Mascara] = 255
+
+Agora faça o contrário: os pixels mais CLAROS que 170 devem virar PRETOS.
+
+import matplotlib.pyplot as plt
+from skimage import data
+
+imgCamera = data.camera()
+
+# TODO 1: crie a Mascara com os pixels maiores que 170
+
+# TODO 2: pinte de preto (0) os pixels da Mascara
+
+plt.imshow(imgCamera, cmap="gray", vmin=0, vmax=255)
+plt.show()
+
+Dica: é só trocar o sinal da comparação e o valor que o pixel recebe.

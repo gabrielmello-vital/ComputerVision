@@ -1,0 +1,29 @@
+Para esta lista, crie sua própria pasta e siga os mesmos procedimentos descritos no Aviso.txt,
+ou crie uma pasta dentro de cada módulo e faça ali os seus arquivos para responder aos exercícios.
+ 
+Lembre: rode os programas sempre a partir da pasta ComputerVision (por causa do caminho ./Imagens/).
+
+Exercício 1 — Criando e inspecionando uma imagem
+Objetivo: criar uma imagem direto no código e confirmar que ela é só uma matriz de números.
+ 
+Complete o programa abaixo nos lugares marcados com # TODO:
+ 
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+ 
+img = np.array([[255, 255,  60, 255, 120],
+                [255, 255,  60, 255, 255],
+                [ 60,  60,   0,  60,  60],
+                [255, 255,  60, 255, 255],
+                [255, 255,  60, 255, 255]], dtype=np.uint8)
+ 
+# TODO 1: imprima o shape da imagem e o total de pixels
+ 
+# TODO 2: imprima os valores de img[2, 2], img[0, 4] e img[4, 0]
+ 
+# TODO 3: usando dois for (linhas e colunas), conte quantos pixels valem 255
+ 
+# TODO 4: mostre, lado a lado, a imagem (imshow) e a matriz (sns.heatmap)
+ 
+Dica: no imshow, use cmap='gray', vmin=0, vmax=255 para o 0 aparecer preto e o 255 aparecer branco.

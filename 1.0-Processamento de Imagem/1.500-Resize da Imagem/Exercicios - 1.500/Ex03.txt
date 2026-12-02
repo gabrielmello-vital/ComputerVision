@@ -1,0 +1,28 @@
+Exercício 3 — Esticando e achatando
+Quando fx e fy são diferentes, a imagem deforma. Neste exercício você vai ver isso
+acontecer de propósito.
+ 
+import cv2 as cv
+ 
+NomeImagem = "Audi.jpg"
+ 
+imgBase = cv.imread("./Imagens/" + NomeImagem, cv.IMREAD_COLOR)
+ 
+if imgBase is None:
+   print("Não Foi Localizada a Imagem : ", NomeImagem)
+   exit()
+ 
+# TODO 1: crie a imgAchatada mantendo a largura (fx = 1) e com metade da altura (fy = 0.5)
+ 
+# TODO 2: crie a imgEsticada com metade da largura (fx = 0.5) e mantendo a altura (fy = 1)
+ 
+cv.imshow("Original", imgBase)
+cv.imshow("Achatada", imgAchatada)
+cv.imshow("Esticada", imgEsticada)
+cv.waitKey(0)
+cv.destroyAllWindows()
+ 
+Dica: use cv.INTER_AREA nos dois, que é o recomendado quando a imagem diminui.
+Depois de rodar, olhe as rodas do carro: elas continuam redondas? Em qual das imagens
+o carro parece mais "comprido" e em qual parece mais "alto"?
+ 

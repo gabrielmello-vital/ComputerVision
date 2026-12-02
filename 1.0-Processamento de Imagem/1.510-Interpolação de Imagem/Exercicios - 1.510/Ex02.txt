@@ -1,0 +1,25 @@
+Exercício 2 — Reduzindo demais: LINEAR contra AREA
+Ao reduzir muito uma imagem, alguns métodos "pulam" pixels e detalhes finos podem sumir.
+Para ver isso de perto, vamos usar uma imagem de uma linha só, com 8 pixels pretos (0)
+e uma listra fina clara (255) na posição 3, como se fosse um cílio.
+
+import numpy as np
+import cv2 as cv
+
+imgLinha = np.array([[0, 0, 0, 255, 0, 0, 0, 0]], dtype=np.uint8)
+
+# TODO 1: crie a imgLinear reduzindo a imgLinha para 2 pixels de largura e 1 de altura,
+#         usando cv.INTER_LINEAR
+
+# TODO 2: crie a imgArea com a mesma redução, usando cv.INTER_AREA
+
+print("Original     :", imgLinha)
+print("INTER_LINEAR :", imgLinear)
+print("INTER_AREA   :", imgArea)
+
+Dica: o tamanho vai como (largura, altura), então aqui é (2, 1).
+Cada pixel novo "representa" 4 pixels antigos. O INTER_LINEAR só olha os 2 vizinhos
+mais próximos do ponto onde o pixel novo cai; o INTER_AREA faz a média dos 4.
+Depois de rodar, mude a listra de lugar (coloque o 255 na posição 1, 2 ou 7) e rode
+de novo. Em qual dos dois métodos a listra às vezes some e às vezes aparece?
+Em qual ela sempre aparece, do mesmo jeito?

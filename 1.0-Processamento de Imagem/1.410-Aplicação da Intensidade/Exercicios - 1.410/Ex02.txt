@@ -1,0 +1,26 @@
+Exercício 2 — Três versões lado a lado
+Agora, em vez de uma animação, mostre três versões da mesma foto numa imagem só:
+escura (x 0,5), original (x 1,0) e clara (x 1,5).
+
+import cv2 as cv
+import numpy as np
+
+imgOriginal = cv.imread("./Imagens/Farol.jpg", cv.IMREAD_GRAYSCALE)
+
+if imgOriginal is None:
+   print("Não Foi Localizada a Imagem")
+   exit()
+
+imgEscura = np.clip(imgOriginal * 0.5, 0, 255).astype(np.uint8)
+
+# TODO 1: crie a imgClara multiplicando a imgOriginal por 1.5 (igual à linha de cima)
+
+# TODO 2: crie a imgResultado juntando as três lado a lado, nesta ordem:
+#         imgEscura, imgOriginal, imgClara
+
+cv.imshow("Escura | Original | Clara", imgResultado)
+cv.waitKey(0)
+cv.destroyAllWindows()
+
+Dica: na aula, duas imagens foram juntadas com np.concatenate((imagem1, imagem2), axis=1).
+Para juntar três, é só colocar a terceira dentro dos parênteses também.

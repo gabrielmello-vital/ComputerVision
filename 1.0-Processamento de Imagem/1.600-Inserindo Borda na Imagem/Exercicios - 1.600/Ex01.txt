@@ -30,31 +30,3 @@ cv.destroyAllWindows()
 
 Dica: no OpenCV a ordem das cores é B, G, R (azul, verde, vermelho).
 Então (255, 0, 0) NÃO é vermelho! Qual seria?
-
-###############################################################################
-
-Exercício 2 — Moldura de foto instantânea (Polaroid)
-Nas fotos instantâneas, a margem branca de baixo é bem maior que as outras,
-para escrever uma legenda. Faça uma moldura assim:
-20 pixels em cima, à esquerda e à direita, e 80 pixels embaixo.
-
-import cv2 as cv
-
-imgBase = cv.imread("./Imagens/Cafeteria.png", cv.IMREAD_COLOR)
-
-if imgBase is None:
-   print("Não Foi Localizada a Imagem")
-   exit()
-
-# TODO 1: complete os números de cada lado (top, bottom, left, right)
-imgPolaroid = cv.copyMakeBorder(imgBase, top=0, bottom=0, left=0, right=0,
-                                borderType=cv.BORDER_CONSTANT, value=(255, 255, 255))
-
-# TODO 2: imprima o tamanho (shape) da imgBase e da imgPolaroid.
-#         Quantos pixels a imagem ganhou na altura? E na largura?
-
-cv.imshow("Polaroid", imgPolaroid)
-cv.waitKey(0)
-cv.destroyAllWindows()
-
-Dica: a borda é acrescentada POR FORA da foto, então a imagem fica maior.

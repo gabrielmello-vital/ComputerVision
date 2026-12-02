@@ -1,0 +1,6 @@
+Usando o programa "Dados da Imagem" como base e com a imagem da questão 1, faça um programa que:
+
+
+2. Leia a MESMA imagem de novo, agora com cv.IMREAD_GRAYSCALE, e imprima o shape das duas versões.
+
+Teste com pelo menos 3 imagens diferentes. Pegue da pasta Imagens e não esqueça da extensão '.png ou .jpg'
