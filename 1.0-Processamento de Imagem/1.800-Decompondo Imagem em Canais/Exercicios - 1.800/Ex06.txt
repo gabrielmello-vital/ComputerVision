@@ -1,0 +1,44 @@
+Exercício 6 — Achando o lápis amarelo pelo H
+No HSV, o H diz QUAL é a cor. No OpenCV, o amarelo fica com H perto de 30.
+Vamos usar isso para apagar tudo da foto, menos o que é amarelo.
+
+import cv2 as cv
+import matplotlib.pyplot as plt
+
+imgBase = cv.imread("./Imagens/Lapis.jpg", cv.IMREAD_COLOR)
+
+if imgBase is None:
+   print("Não Foi Localizada a Imagem")
+   exit()
+
+imgRGB = cv.cvtColor(imgBase, cv.COLOR_BGR2RGB)
+imgHSV = cv.cvtColor(imgBase, cv.COLOR_BGR2HSV)
+Matiz, Saturacao, Valor = cv.split(imgHSV)
+
+# Mascara é uma matriz de True/False: True onde o pixel é amarelo.
+# O "S > 80" deixa de fora os pixels quase cinza, onde o H não significa nada.
+# TODO 1: troque os ??? para pegar os pixels com H entre 20 e 35
+Mascara = (Matiz >= ???) & (Matiz <= ???) & (Saturacao > 80)
+
+imgSoAmarelo = imgRGB.copy()
+imgSoAmarelo[~Mascara] = 0      # o ~ inverte: onde NÃO é amarelo, vira preto
+
+Grafico = plt.figure(figsize=(10, 4))
+
+Grafico.add_subplot(1, 2, 1)
+plt.imshow(imgRGB)
+plt.title("Original")
+
+Grafico.add_subplot(1, 2, 2)
+plt.imshow(imgSoAmarelo)
+plt.title("Só o amarelo")
+
+Grafico.tight_layout()
+plt.show()
+
+# TODO 2: depois de funcionar com o amarelo, mude os limites para achar o lápis VERDE
+#         (H perto de 60) e troque o título para "Só o verde".
+
+Dica: repare que a parte sombreada do lápis também aparece. Na sombra o V (brilho) muda,
+mas o H continua parecido. Tentar fazer isso no RGB seria bem mais difícil, porque na
+sombra os 3 números R, G e B mudam juntos.

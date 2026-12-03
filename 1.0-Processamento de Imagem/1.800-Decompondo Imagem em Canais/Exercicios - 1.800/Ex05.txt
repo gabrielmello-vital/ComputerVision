@@ -1,0 +1,27 @@
+Exercício 5 — A mesma cor em RGB, HSV e LAB
+Aqui você não precisa de foto: vamos criar uma "imagem" de 1 linha com 5 cores puras e ver
+como cada uma fica escrita em cada espaço de cor.
+
+import cv2 as cv
+import numpy as np
+
+# 5 pixels, na ordem B, G, R: vermelho, amarelo, verde, azul e cinza
+Cores = np.array([[[  0,   0, 255],
+                   [  0, 255, 255],
+                   [  0, 255,   0],
+                   [255,   0,   0],
+                   [128, 128, 128]]], dtype=np.uint8)
+
+Nomes = ["vermelho", "amarelo", "verde", "azul", "cinza"]
+
+# TODO 1: crie a CoresHSV convertendo a Cores de BGR para HSV
+
+# TODO 2: crie a CoresLAB convertendo a Cores de BGR para LAB
+
+for i in range(5):
+   print(Nomes[i], "-> BGR:", Cores[0, i], " HSV:", CoresHSV[0, i], " LAB:", CoresLAB[0, i])
+
+Dica: depois de rodar, responda num comentário:
+   - Em qual espaço o cinza tem dois valores iguais a 128? Por quê?
+   - No HSV, qual canal diferencia o vermelho, o amarelo, o verde e o azul?
+   - Qual é a saturação (S) do cinza? Faz sentido?

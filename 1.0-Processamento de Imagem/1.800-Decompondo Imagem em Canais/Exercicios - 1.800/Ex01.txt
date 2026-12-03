@@ -1,0 +1,43 @@
+Para esta lista, crie sua própria pasta e siga os mesmos procedimentos descritos no Aviso.txt,
+ou crie uma pasta dentro de cada módulo e faça ali os seus arquivos para responder aos exercícios.
+
+Antes de começar, prepare o ambiente como explicado no Tutorial/COMO_RODAR.txt.
+
+Lembre: rode os programas sempre a partir da pasta ComputerVision (por causa do caminho ./Imagens/).
+
+Lembrete rápido:
+   cv.split(imagem)          -> separa a imagem em 3 matrizes (uma por canal)
+   cv.merge([c0, c1, c2])    -> empilha 3 matrizes e monta uma imagem de 3 canais
+   No OpenCV, a ordem dos canais é B, G, R (azul, verde, vermelho)
+   cv.cvtColor(img, cv.COLOR_BGR2HSV)  -> converte para HSV  (H, S, V)
+   cv.cvtColor(img, cv.COLOR_BGR2LAB)  -> converte para LAB  (L, A, B)
+
+###############################################################################
+
+Exercício 1 — Separando os canais
+Separe a imagem nos 3 canais e compare o tamanho da imagem com o tamanho de um canal.
+
+import cv2 as cv
+
+NomeImagem = "Lapis.jpg"
+
+imgBase = cv.imread("./Imagens/" + NomeImagem, cv.IMREAD_COLOR)
+
+if imgBase is None:
+   print("Não Foi Localizada a Imagem : ", NomeImagem)
+   exit()
+
+# TODO 1: separe a imgBase em 3 canais. Lembre da ordem do OpenCV!
+#         Use os nomes Azul, Verde e Vermelho.
+
+# TODO 2: imprima o shape da imgBase e o shape do canal Vermelho
+
+print("Pixel [100, 100] na imagem   :", imgBase[100, 100])
+print("Pixel [100, 100] no Azul     :", Azul[100, 100])
+print("Pixel [100, 100] no Verde    :", Verde[100, 100])
+print("Pixel [100, 100] no Vermelho :", Vermelho[100, 100])
+
+Dica: o shape da imagem tem 3 números (altura, largura, canais) e o de um canal tem só 2.
+Repare que os 3 números do pixel na imagem são exatamente os valores dos 3 canais,
+na ordem B, G, R.
+

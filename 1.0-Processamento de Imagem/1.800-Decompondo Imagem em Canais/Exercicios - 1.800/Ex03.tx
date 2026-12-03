@@ -1,0 +1,38 @@
+Exercício 3 — Acendendo uma lâmpada só
+Monte uma imagem que tenha só o canal verde, colocando zeros  nos outros dois.
+O canal vermelho já está pronto como exemplo.
+
+import cv2 as cv
+import numpy as np
+import matplotlib.pyplot as plt
+
+imgBase = cv.imread("./Imagens/Lapis.jpg", cv.IMREAD_COLOR)
+
+if imgBase is None:
+   print("Não Foi Localizada a Imagem")
+   exit()
+
+Azul, Verde, Vermelho = cv.split(imgBase)
+
+# TODO 1: crie a matriz Zeros, cheia de zeros, com a altura e a largura da imgBase
+#         (dica: imgBase.shape[:2]) e com dtype="uint8"
+
+imgSoVermelho = cv.merge([Zeros, Zeros, Vermelho])   # exemplo: B = 0, G = 0, R = Vermelho
+
+# TODO 2: crie a imgSoVerde, com zeros no azul e no vermelho
+
+Grafico = plt.figure(figsize=(10, 4))
+
+Grafico.add_subplot(1, 2, 1)
+plt.imshow(cv.cvtColor(imgSoVermelho, cv.COLOR_BGR2RGB))
+plt.title("Só o vermelho")
+
+Grafico.add_subplot(1, 2, 2)
+plt.imshow(cv.cvtColor(imgSoVerde, cv.COLOR_BGR2RGB))
+plt.title("Só o verde")
+
+Grafico.tight_layout()
+plt.show()
+
+Dica: o cv.merge também usa a ordem B, G, R. O canal Verde vai no MEIO.
+Se aparecer erro no merge, confira se a Zeros tem o mesmo tamanho e o mesmo dtype dos canais.

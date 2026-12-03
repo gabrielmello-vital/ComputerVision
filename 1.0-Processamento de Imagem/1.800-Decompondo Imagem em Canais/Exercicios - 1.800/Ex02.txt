@@ -1,0 +1,31 @@
+Exercício 2 — Cada canal em tons de cinza
+Mostre os 3 canais lado a lado. Cada canal tem 1 número por pixel, então aparece em cinza:
+claro = aquela cor está forte no pixel, escuro = está fraca.
+
+import cv2 as cv
+import matplotlib.pyplot as plt
+
+imgBase = cv.imread("./Imagens/Lapis.jpg", cv.IMREAD_COLOR)
+
+if imgBase is None:
+   print("Não Foi Localizada a Imagem")
+   exit()
+
+Azul, Verde, Vermelho = cv.split(imgBase)
+
+Grafico = plt.figure(figsize=(12, 4))
+
+Grafico.add_subplot(1, 3, 1)
+plt.imshow(Vermelho, cmap="gray", vmin=0, vmax=255)
+plt.title("Canal Vermelho")
+
+# TODO 1: na posição 2, mostre o canal Verde em cinza, com o título "Canal Verde"
+
+# TODO 2: na posição 3, mostre o canal Azul em cinza, com o título "Canal Azul"
+
+Grafico.tight_layout()
+plt.show()
+
+Dica: copie o bloco do vermelho e troque a posição, o canal e o título.
+Depois de rodar, responda num comentário: o lápis amarelo aparece claro ou escuro em cada
+canal? Por quê? 

@@ -1,0 +1,33 @@
+Exercício 4 — Trocando os canais de lugar
+O que acontece se o cv.merge receber os canais na ordem errada? Vamos testar de propósito.
+
+import cv2 as cv
+import matplotlib.pyplot as plt
+
+imgBase = cv.imread("./Imagens/Lapis.jpg", cv.IMREAD_COLOR)
+
+if imgBase is None:
+   print("Não Foi Localizada a Imagem")
+   exit()
+
+Azul, Verde, Vermelho = cv.split(imgBase)
+
+imgCerta = cv.merge([Azul, Verde, Vermelho])   # ordem certa: B, G, R
+
+# TODO 1: crie a imgTrocada juntando os canais na ordem [Vermelho, Verde, Azul]
+
+Grafico = plt.figure(figsize=(10, 4))
+
+Grafico.add_subplot(1, 2, 1)
+plt.imshow(cv.cvtColor(imgCerta, cv.COLOR_BGR2RGB))
+plt.title("Ordem certa")
+
+Grafico.add_subplot(1, 2, 2)
+plt.imshow(cv.cvtColor(imgTrocada, cv.COLOR_BGR2RGB))
+plt.title("Vermelho e azul trocados")
+
+Grafico.tight_layout()
+plt.show()
+
+# TODO 2: escreva num comentário quais lápis mudaram de cor e quais continuaram iguais.
+#         Por que o lápis verde não mudou?
