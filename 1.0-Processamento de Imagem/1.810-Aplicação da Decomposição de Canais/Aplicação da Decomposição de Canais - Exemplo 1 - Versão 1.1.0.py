@@ -8,20 +8,13 @@ import matplotlib.pyplot as plt
 import pandas as pd
 from skimage.io import imshow, imread
 from skimage.util import img_as_ubyte
-from pathlib import Path
-import os
 
 # 
 ########################################################################
 # Funções de Apoio
 ########################################################################
 #
-def LimpaTerminal ():
-    if os.name == "nt":
-       _ = os.system( "cls" )
-    else:
-      _ = os.system( "clear ")
-    return ()
+
 
 def EstatisticaCanal (imgImagem):
     dfCor = []
@@ -131,11 +124,9 @@ def AjustePercentil (imgImagem):
 # Definições Gerais
 ########################################################################
 #
-NomeImagem  = "Paisagem.jpg"
-dirRaiz = Path.home()
-dirBase = "/home/asoares/Insync/alexandre.asoares@gmail.com/OneDrive/Atividades/LocalCV"
-dirImagem = "Imagens"  
-dirCaminhoImagem = str(Path(dirRaiz, dirBase, dirImagem, NomeImagem))
+
+NomeImagem = "Paisagem.jpg"
+dirCaminhoImagem = f"./Imagens/{NomeImagem}"
 
 # 
 ########################################################################
@@ -145,7 +136,6 @@ dirCaminhoImagem = str(Path(dirRaiz, dirBase, dirImagem, NomeImagem))
 try:
   imgBase = imread(dirCaminhoImagem)
 except:
-    os.system ("clear")
     print( "Não Foi Localizada a Imagem : ", NomeImagem)
     exit ()
 
@@ -171,7 +161,6 @@ plt.show ()
 ########################################################################
 #
 dfResultado = EstatisticaCanal (imgBase)
-LimpaTerminal ()
 print (dfResultado)
 
 # 

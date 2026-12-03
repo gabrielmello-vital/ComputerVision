@@ -44,11 +44,24 @@ if ImgDiagrama is None:
 # Decompondo a Imagem nos Diferentes Canais
 ########################################################################
 #
+# O cv.split separa a imagem em 3 matrizes (uma por canal). Como o OpenCV guarda
+# na ordem B, G, R, a primeira matriz que sai é a do AZUL.
 Azul, Verde, Vermelho = cv.split(ImagemColorida)
+
+# Cria uma matriz nova, cheia de zeros, com a mesma ALTURA e LARGURA da imagem
+# (shape[:2] pega só altura e largura, sem os canais). O uint8 deixa ela do mesmo
+# tipo dos canais (0 a 255). Ela é a "lâmpada apagada".
 zeros = np.zeros(ImagemColorida.shape[:2], dtype="uint8")
-Vermelho = cv.merge([zeros, zeros, Vermelho])
-Verde = cv.merge([zeros, Verde, zeros])
-Azul = cv.merge([Azul, zeros, zeros])
+
+# O cv.merge EMPILHA 3 matrizes, formando uma imagem colorida.
+# Ele também usa a ordem B, G, R: cada canal vai na SUA posição, e os outros dois
+# recebem zeros. A partir daqui, essas variáveis deixam de ser um canal só e passam
+# a ser imagens coloridas de 3 canais.
+Vermelho = cv.merge([zeros, zeros, Vermelho])   # B = 0, G = 0, R = canal vermelho
+Verde    = cv.merge([zeros, Verde, zeros])      # B = 0, G = canal verde, R = 0
+Azul     = cv.merge([Azul, zeros, zeros])       # B = canal azul, G = 0, R = 0
+
+# 
 
 # 
 ########################################################################

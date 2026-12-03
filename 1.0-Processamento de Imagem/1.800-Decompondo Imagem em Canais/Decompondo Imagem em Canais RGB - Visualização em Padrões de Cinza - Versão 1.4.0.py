@@ -1,3 +1,14 @@
+# O RGB guarda cada cor como 3 números, de 0 a 255, que dizem QUANTO de cada luz existe
+# no pixel, como 3 lâmpadas misturadas: R (vermelho), G (verde) e B (azul).
+# 0 quer dizer "lâmpada apagada" e 255 quer dizer "lâmpada no máximo".
+#
+# Neste exemplo, o cv.split separa a imagem em 3 matrizes, uma por canal.
+# ATENÇÃO: o OpenCV guarda na ordem B, G, R, então a primeira matriz é a do AZUL.
+# Cada matriz tem só 1 número por pixel, por isso cada canal é mostrado em TONS DE
+# CINZA: claro = aquela lâmpada está forte no pixel, escuro = está fraca ou apagada.
+# Exemplo com o lápis amarelo (vermelho + verde, sem azul):
+#   Canal Vermelho -> claro    Canal Verde -> claro    Canal Azul -> escuro
+
 # 
 ########################################################################
 # Importação das Bibliotecas Necessárias
@@ -5,7 +16,6 @@
 #
 import cv2 as cv
 import matplotlib.pyplot as plt
-import numpy as np
 
 # 
 ########################################################################
@@ -56,6 +66,7 @@ ImagemColorida = cv.cvtColor(ImagemColorida, cv.COLOR_BGR2RGB)
 imgAzul = cv.cvtColor(Azul, cv.COLOR_BGR2RGB)
 imgVerde = cv.cvtColor(Verde, cv.COLOR_BGR2RGB)
 imgVermelho = cv.cvtColor(Vermelho, cv.COLOR_BGR2RGB)
+ImgDiagrama = cv.cvtColor(ImgDiagrama,cv.COLOR_BGR2RGB)
 
 # 
 ########################################################################
