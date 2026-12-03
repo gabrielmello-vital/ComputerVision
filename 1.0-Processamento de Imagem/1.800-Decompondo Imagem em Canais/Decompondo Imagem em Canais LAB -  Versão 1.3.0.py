@@ -5,21 +5,19 @@
 #
 import cv2 as cv
 import matplotlib.pyplot as plt
-import os
-from pathlib import Path
+
 
 # 
 ########################################################################
 # Definições Gerais
 ########################################################################
 #
-NomeImagem  = "Lapis.jpg"
+
+NomeImagem = "Lapis.jpg"
 NomeDiagrama = "DiagramaLAB.jpg"
-dirRaiz = Path.home()
-dirBase = "Atividades/LocalCV"
-dirImagem = "Imagens"  
-dirCaminhoImagem = str(Path(dirRaiz, dirBase, dirImagem, NomeImagem))
-dirCaminhoDiagrama = str(Path(dirRaiz, dirBase, dirImagem, NomeDiagrama))
+dirAula = "1.0-Processamento de Imagem/1.800-Decompondo Imagem em Canais"
+dirCaminhoImagem = f"./Imagens/{NomeImagem}"
+dirCaminhoDiagrama = f"./Imagens/{NomeDiagrama}"
 
 # 
 ########################################################################
@@ -35,12 +33,10 @@ ImgDiagrama = cv.imread ( dirCaminhoDiagrama, cv.IMREAD_COLOR)
 ########################################################################
 #
 if ImagemColorida is None:
-    os.system ("clear")
     print( "Não Foi Localizada a Imagem : ", NomeImagem)
     exit ()
 
 if ImgDiagrama is None:
-    os.system ("clear")
     print( "Não Foi Localizada a Imagem : ", NomeDiagrama)
     exit ()
 
