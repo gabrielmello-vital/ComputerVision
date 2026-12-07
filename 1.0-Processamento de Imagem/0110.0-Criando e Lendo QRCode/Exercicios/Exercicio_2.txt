@@ -1,0 +1,73 @@
+Para esta lista, crie sua própria pasta e siga os mesmos procedimentos descritos no Aviso.txt (pasta 0020),
+ou crie uma pasta dentro de cada módulo e faça ali os seus arquivos para responder aos exercícios.
+
+Antes de começar, instale a biblioteca do QR Code: python -m pip install "qrcode[pil]"
+
+Lembre: rode os programas sempre a partir da pasta ComputerVision (por causa do caminho ./Imagens/).
+
+###############################################################################
+
+Exercício 1 — Seu próprio QR Code
+Na aula, o QR Code guardava o site "www.opencv.org". Agora crie um QR Code com uma
+mensagem sua e descubra o que acontece com o desenho quando o texto fica maior.
+
+import qrcode
+import matplotlib.pyplot as plt
+
+qrData = "https://opencv.org"   # TODO 1: troque por uma mensagem sua (ex.: seu nome)
+
+imgQRCode = qrcode.make(qrData)
+
+# TODO 2: imprima quantas letras tem o texto e o tamanho da imagem do QR Code
+#         (dica: len(qrData) e imgQRCode.size)
+
+imgQRCode.save("./Imagens/MeuQRCode.png")   # nome diferente para não apagar o QR Code da aula
+
+plt.imshow(imgQRCode, cmap="gray")
+plt.title(qrData)
+plt.show()
+
+Dica: teste um texto bem curto (ex.: "Oi") e depois um bem longo (uma frase inteira).
+O tamanho da imagem mudou? E os quadradinhos ficaram mais numerosos?
+No final, aponte a câmera do celular para a imagem: ela mostra a sua mensagem?
+Se quiser guardar um site, escreva o endereço completo, com https:// no começo
+(ex.: "https://www.puc-rio.br"); sem ele, o celular pode não abrir o link direito.
+
+###############################################################################
+
+Exercício 2 — Lendo o seu QR Code (e estragando ele!)
+Agora use o OpenCV para ler o QR Code que você criou no Exercício 1. Depois, apague
+um pedaço do meio dele e veja o que o detector responde.
+
+import cv2 as cv
+
+NomeImagem = "QRCode.png"   # TODO 1: troque para "MeuQRCode.png" (o QR Code do Exercício 1)
+
+imgQRCode = cv.imread("./Imagens/" + NomeImagem, cv.IMREAD_COLOR)
+
+if imgQRCode is None:
+   print("Não Foi Localizada a Imagem : ", NomeImagem)
+   exit()
+
+iAltura, iLargura = imgQRCode.shape[:2]
+
+# TODO 2: tire o # da linha abaixo para pintar de branco o terço do meio do QR Code
+# imgQRCode[iAltura//3 : 2*iAltura//3, iLargura//3 : 2*iLargura//3] = 255
+
+qrDados, qrBox, _ = cv.QRCodeDetector().detectAndDecode(imgQRCode)
+
+if qrDados:
+    print("Dados Decodificados : ", qrDados)
+elif qrBox is not None:
+    print("QR Code encontrado, mas não foi possível ler os dados")
+else:
+    print("Não foi detectado nenhum QR Code na imagem")
+
+cv.imshow("Meu QR Code", imgQRCode)
+cv.waitKey(0)
+cv.destroyAllWindows()
+
+Dica: rode uma vez SEM o TODO 2 (deve aparecer a sua mensagem) e uma vez COM ele.
+Com o meio apagado, o detector ainda acha o QR Code? Ele consegue ler o texto?
+Repare que os três quadrados grandes dos cantos continuam lá: são eles que fazem
+o OpenCV encontrar o QR Code, mesmo sem conseguir ler o que está dentro.

@@ -1,0 +1,51 @@
+""" Para esta lista, crie sua própria pasta e siga os mesmos procedimentos descritos no Aviso.txt (pasta 0020),
+ou crie uma pasta dentro de cada módulo e faça ali os seus arquivos para responder aos exercícios.
+
+Antes de começar, instale as bibliotecas como explicado no COMO_RODAR.txt (pasta 0021).
+Este exercício também usa o pandas: python -m pip install pandas
+
+Lembre: rode os programas sempre a partir da pasta ComputerVision (por causa do caminho ./Imagens/).
+
+###############################################################################
+
+Exercício 1 — Escolhendo a melhor correção
+Na aula, a foto azulada foi corrigida com 5 valores de percentil para o vermelho e o verde.
+Agora é a sua vez de escolher o valor e comparar a foto antes e depois.
+
+import numpy as np
+import matplotlib.pyplot as plt
+from skimage.io import imread
+from skimage.util import img_as_ubyte
+
+# A mesma função da aula: divide cada cor pelo seu percentil
+def CorrigePercentil(imgImagem, PercentilOutros, PercentilAzul):
+    Divisores = [
+                    np.percentile(imgImagem[:, :, 0], PercentilOutros),   # vermelho
+                    np.percentile(imgImagem[:, :, 1], PercentilOutros),   # verde
+                    np.percentile(imgImagem[:, :, 2], PercentilAzul),     # azul
+                ]
+    return img_as_ubyte((imgImagem / Divisores).clip(0, 1))
+
+imgBase = imread("./Imagens/Paisagem.jpg")[:, :, :3]
+
+PercentilOutros = 99   # TODO 1: teste os valores 99, 90 e 70
+
+# TODO 2: crie a imgCorrigida chamando a função CorrigePercentil
+#         (use PercentilOutros e 99.75 para o azul)
+
+Grafico = plt.figure(figsize=(10, 4))
+
+Grafico.add_subplot(1, 2, 1)
+plt.imshow(imgBase)
+plt.title("Original")
+
+Grafico.add_subplot(1, 2, 2)
+plt.imshow(imgCorrigida)
+plt.title(f"Corrigida (Outros : {PercentilOutros})")
+
+plt.tight_layout()
+plt.show()
+
+Dica: a chamada da função é parecida com as da aula, por exemplo:
+CorrigePercentil(imgBase, 90, 99.75)
+Qual dos três valores deixou a foto mais natural? E o que aconteceu com o céu no 70? """
