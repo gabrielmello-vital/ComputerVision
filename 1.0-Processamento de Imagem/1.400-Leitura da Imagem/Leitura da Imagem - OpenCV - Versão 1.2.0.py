@@ -1,3 +1,8 @@
+
+#todo novo arquivo pegando uma imagem rgb para escala de cinza 
+# e outro que já lê em preto e branco
+
+
 #
 ########################################################################
 # Importação das Bibliotecas Necessárias
