@@ -6,34 +6,18 @@
 import cv2 as cv
 import numpy as np
 import matplotlib.pyplot as plt
-import os
 import numpy as np
-from pathlib import Path
-
-# 
-########################################################################
-# Funções de Apoio
-########################################################################
-#
-def LimpaTerminal ():
-    if os.name == "nt":
-       _ = os.system( "cls" )
-    else:
-      _ = os.system( "clear ")
-    return ()
 
 # 
 ########################################################################
 # Definições Gerais
 ########################################################################
 #
+
 NomeImagem  = "Caravela.jpg"
 NomeOutput  = 'CaravelaRuidoGausiano.jpg'
-dirRaiz = Path.home()
-dirBase = "/home/asoares/Insync/alexandre.asoares@gmail.com/OneDrive/Atividades/LocalCV"
-dirImagem = "Imagens"  
-dirCaminhoImagem = str(Path(dirRaiz, dirBase, dirImagem, NomeImagem))
-dirCaminhoOutput = str(Path(dirRaiz, dirBase, dirImagem, NomeOutput))
+dirCaminhoImagem = "./Imagens/" + NomeImagem
+dirCaminhoOutput = "./1.0-Processamento de Imagem/1.1300-Inserindo Ruído/Output"
 EscalaPercentual = 0.80
 
 # 
@@ -49,7 +33,6 @@ imgBase = cv.imread ( dirCaminhoImagem, cv.IMREAD_COLOR)
 ########################################################################
 #
 if imgBase is None:
-   LimpaTerminal ()
    print( "Não Foi Localizada a Imagem : ", NomeImagem)
    exit ()
 
@@ -93,7 +76,6 @@ RuidoCanais  = RuidoGausiano.shape[2]
 # Checando se as Imagens São do Mesmo Tamanho
 ########################################################################
 #
-LimpaTerminal ()
 print ( "########################################################################")
 print ( "# Avaliando as Condições para o Merge")
 print ( "########################################################################")
@@ -118,7 +100,7 @@ ImagemResultado = cv.add ( imgCaravela,RuidoGausiano)
 # Salvando o Resultado
 ########################################################################
 #
-cv.imwrite (dirCaminhoOutput, ImagemResultado)
+cv.imwrite (dirCaminhoOutput + "/" + NomeOutput, ImagemResultado)
 
 # 
 ########################################################################
