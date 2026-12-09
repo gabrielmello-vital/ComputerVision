@@ -10,20 +10,12 @@ from matplotlib.offsetbox import OffsetImage, AnnotationBbox
 import cv2 as cv
 import extcolors
 from colormap import rgb2hex
-from pathlib import Path
-import os
 
 # 
 ########################################################################
 # Funções de Apoio
 ########################################################################
 #
-def LimpaTerminal ():
-    if os.name == "nt":
-       _ = os.system( "cls" )
-    else:
-      _ = os.system( "clear ")
-    return ()
 
 def TamanhoImagemPadrao ( pilImgTmpBase,  iTamanho ):
     iLargura = iTamanho
@@ -74,12 +66,10 @@ def MostraResultado (imgEntrada, iTamanho, iTolerancia, iZoom, iTamanhoLista):
 #
 NomeImagem  = "IdentificaCor.jpg"
 NomeOutput  = "Resultado.html"
-dirRaiz = Path.home()
-dirBase = "/home/asoares/Insync/alexandre.asoares@gmail.com/OneDrive/Atividades/LocalCV"
 dirImagem = "Imagens"  
-dirOutput = "Output"
-dirCaminhoImagem = str(Path(dirRaiz, dirBase, dirImagem, NomeImagem))
-dirCaminhoResultado = str(Path(dirRaiz, dirBase, dirOutput, NomeOutput))
+dirOutput = "./1.910-Identificação das Cores de uma Imagem/Output"
+dirCaminhoImagem = "./Imagens/" + NomeImagem
+dirCaminhoResultado = dirOutput + "/" + NomeOutput
 
 # 
 ########################################################################
@@ -94,7 +84,6 @@ imgBase = cv.imread ( dirCaminhoImagem, cv.IMREAD_COLOR)
 ########################################################################
 #
 if imgBase is None:
-   LimpaTerminal ()
    print( "Não Foi Localizada a Imagem : ", NomeImagem)
    exit ()
 
