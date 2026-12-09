@@ -1,25 +1,16 @@
+#A ideia aqui é mostrar a mesma imagem pintada com 21 paletas diferentes que são os nossos
+#COLOMAPS. O cv.applyColorMap tranforma a imagem em cinza entre 0 a 255,
+# Troca cada valor de cinza pelo correspondente no map escolhido
+#
+
+
 # 
 ########################################################################
 # Importação das Bibliotecas Necessárias
 ########################################################################
 #
 import cv2 as cv
-import numpy as np
 import matplotlib.pyplot as plt
-import os
-from pathlib import Path
-
-# 
-########################################################################
-# Funções de Apoio
-########################################################################
-#
-def LimpaTerminal ():
-    if os.name == "nt":
-       _ = os.system( "cls" )
-    else:
-      _ = os.system( "clear ")
-    return ()
 
 # 
 ########################################################################
@@ -58,11 +49,10 @@ def NomeMapaCor (id) :
 # Definições Gerais
 ########################################################################
 #
+
 NomeImagem  = "Monalisa.jpg"
-dirRaiz = Path.home()
-dirBase = "/home/asoares/Insync/alexandre.asoares@gmail.com/OneDrive/Atividades/LocalCV"
 dirImagem = "Imagens"  
-dirCaminhoImagem = str(Path(dirRaiz, dirBase, dirImagem, NomeImagem))
+dirCaminhoImagem = "./Imagens/" + NomeImagem
 ListaMonaliza = [ "Monaliza1.jpg", "Monaliza2.jpg", "Monaliza3.jpg", "Monaliza4.jpg", "Monaliza5.jpg", "Monaliza6.jpg", "Monaliza7.jpg"]
 
 # 
@@ -78,7 +68,6 @@ imgBase = cv.imread ( dirCaminhoImagem, cv.IMREAD_COLOR)
 ########################################################################
 #
 if imgBase is None:
-   LimpaTerminal ()
    print( "Não Foi Localizada a Imagem : ", NomeImagem)
    exit ()
 
@@ -88,8 +77,6 @@ if imgBase is None:
 ########################################################################
 #
 imgReduzida = cv.resize(imgBase, (250, 350), interpolation = cv.INTER_AREA)
-imgTemporaria = np.zeros((250, 350, 3), np.uint8)
-
 # 
 ########################################################################
 # Processa e Apresenta o Resultado
@@ -109,7 +96,6 @@ for iLinha in range (0,7):
     plt.tight_layout()
     plt.show ()
     iGrafico = iGrafico + 3
-
 
 
 ########################################################################

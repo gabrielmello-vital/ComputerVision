@@ -1,0 +1,97 @@
+########################################################################
+# EXERCÍCIO — Mapa de Cores (Colormap)
+########################################################################
+
+OBJETIVO
+--------
+Ver na prática como um colormap troca cada tom de cinza por uma cor.
+
+O QUE VOCÊ PRECISA LEMBRAR
+--------------------------
+1. O cv.applyColorMap(imagem, colormap) olha só o claro/escuro da imagem
+   (0 = preto até 255 = branco) e troca cada valor por uma cor da paleta.
+
+   Exemplo com o cv.COLORMAP_JET:
+       0   (preto)  -> azul escuro
+       128 (meio)   -> verde
+       255 (branco) -> vermelho escuro
+
+2. O resultado do applyColorMap vem em BGR (padrão do OpenCV).
+   Antes de mostrar com o matplotlib, é preciso converter para RGB.
+
+O QUE O PROGRAMA FAZ
+--------------------
+Ele cria um degradê de 256 colunas: a coluna 0 é preta (valor 0) e a
+coluna 255 é branca (valor 255). Assim dá para ver TODAS as cores do
+colormap, da esquerda para a direita.
+
+Como sabemos que o JET começa azul e termina vermelho, o próprio programa
+confere se você acertou.
+
+Complete os 2 TODOs e rode o programa a partir da pasta ComputerVision.
+
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+
+import cv2 as cv
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Criando o degradê: 50 linhas de altura, 256 colunas de largura
+imgDegrade = np.zeros((50, 256), np.uint8)
+for iColuna in range(256):
+    imgDegrade[:, iColuna] = iColuna     # cada coluna recebe o próprio número
+
+# TODO 1: aplique o colormap cv.COLORMAP_JET no imgDegrade
+imgColorida = None
+
+# TODO 2: converta a imgColorida de BGR para RGB
+imgColoridaRGB = None
+
+if imgColorida is None or imgColoridaRGB is None:
+    print("Falta fazer algum TODO")
+    exit()
+
+# Conferência automática (não precisa mexer daqui para baixo)
+# Em RGB: posição 0 = vermelho, posição 2 = azul
+pixEsquerda = imgColoridaRGB[0, 0]       # deveria ser azul
+pixDireita  = imgColoridaRGB[0, 255]     # deveria ser vermelho
+print("Pixel da esquerda (R, G, B):", pixEsquerda)
+print("Pixel da direita  (R, G, B):", pixDireita)
+
+if pixEsquerda[2] > pixEsquerda[0] and pixDireita[0] > pixDireita[2]:
+    print("Correto! O JET começa azul e termina vermelho.")
+elif pixEsquerda[0] > pixEsquerda[2]:
+    print("As cores estão invertidas. Faltou converter de BGR para RGB?")
+else:
+    print("Ainda não. Confira se usou o cv.COLORMAP_JET.")
+
+# Mostrando o antes e o depois
+Grafico = plt.figure()
+Grafico.add_subplot(2, 1, 1)
+plt.imshow(imgDegrade, cmap = "gray")
+plt.title("Degradê em cinza (0 a 255)")
+Grafico.add_subplot(2, 1, 2)
+plt.imshow(imgColoridaRGB)
+plt.title("Depois do COLORMAP_JET")
+plt.tight_layout()
+plt.show()
+
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+
+Pixel da esquerda (R, G, B): [  0   0 128]
+Pixel da direita  (R, G, B): [128   0   0]
+Correto! O JET começa azul e termina vermelho.
+
+E uma janela com duas faixas: a de cima indo do preto ao branco, e a de
+baixo indo do azul, passando pelo verde e amarelo, até o vermelho.
+
+------------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+Troque o cv.COLORMAP_JET por cv.COLORMAP_HOT e rode de novo.
+A conferência vai dizer "Ainda não" — por quê? Olhe a faixa colorida:
+com que cor o HOT começa e com que cor ele termina?

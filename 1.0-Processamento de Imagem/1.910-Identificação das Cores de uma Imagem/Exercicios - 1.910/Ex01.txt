@@ -1,0 +1,95 @@
+########################################################################
+# EXERCÍCIO — Identificação das Cores de uma Imagem
+########################################################################
+
+OBJETIVO
+--------
+Descobrir quais cores aparecem numa imagem e quanto (em %) cada uma ocupa,
+usando o extcolors, igual ao programa da aula.
+
+O QUE VOCÊ PRECISA LEMBRAR
+--------------------------
+1. O extcolors só aceita imagem no formato PIL.
+
+2. O extcolors.extract_from_image devolve DUAS coisas:
+
+       ( [ ((R, G, B), quantidade), ((R, G, B), quantidade), ... ],  total_de_pixels )
+
+   Exemplo:
+       ( [ ((255, 0, 0), 500), ((0, 0, 255), 300) ],  800 )
+         -> 500 pixels vermelhos, 300 azuis, 800 pixels no total
+
+3. Percentual = quantidade / total * 100
+       Exemplo: 500 / 800 * 100 = 62.5 %
+
+O QUE O PROGRAMA FAZ
+--------------------
+Ele cria uma "bandeira" de 100 x 100 pixels (10.000 pixels no total):
+    - 60 linhas vermelhas  -> 60 %
+    - 30 linhas azuis      -> 30 %
+    - 10 linhas verdes     -> 10 %
+
+Como já sabemos a resposta, o próprio programa confere se você acertou.
+
+Complete os 2 TODOs e rode o programa a partir da pasta ComputerVision.
+
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+
+import numpy as np
+from PIL import Image
+import extcolors
+from colormap import rgb2hex
+
+# Criando a bandeira (em RGB, porque não usamos OpenCV aqui)
+imgBandeira = np.zeros((100, 100, 3), np.uint8)
+imgBandeira[0:60, :]   = [255, 0, 0]     # vermelho
+imgBandeira[60:90, :]  = [0, 0, 255]     # azul
+imgBandeira[90:100, :] = [0, 255, 0]     # verde
+
+# Convertendo para PIL, porque o extcolors só aceita esse formato
+pilBandeira = Image.fromarray(imgBandeira)
+
+# TODO 1: use extcolors.extract_from_image na pilBandeira,
+#         com tolerance = 12 e limit = 10.
+#         Lembre que ele devolve DUAS coisas: a lista de cores e o total de pixels.
+lstCores, iTotalPixels = None, None
+
+if lstCores is None:
+    print("Falta fazer o TODO 1")
+    exit()
+
+lstResultado = []
+for rgb, iQuantidade in lstCores:
+    sCodigo = rgb2hex(rgb[0], rgb[1], rgb[2])
+
+    # TODO 2: calcule o percentual dessa cor
+    #         (quantidade dividida pelo total de pixels, vezes 100)
+    fPercentual = None
+
+    print(sCodigo, "->", iQuantidade, "pixels ->", fPercentual, "%")
+    lstResultado.append((sCodigo, fPercentual))
+
+# Conferência automática (não precisa mexer daqui para baixo)
+lstEsperado = [("#FF0000", 60.0), ("#0000FF", 30.0), ("#00FF00", 10.0)]
+if lstResultado == lstEsperado:
+    print("\nCorreto! Vermelho 60 %, azul 30 % e verde 10 %.")
+else:
+    print("\nAinda não. O esperado era:", lstEsperado)
+
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+
+#FF0000 -> 6000 pixels -> 60.0 %
+#0000FF -> 3000 pixels -> 30.0 %
+#00FF00 -> 1000 pixels -> 10.0 %
+
+Correto! Vermelho 60 %, azul 30 % e verde 10 %.
+
+------------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+Troque o limit para 2 e rode de novo. Quantas cores aparecem? Qual sumiu?
+Por que foi essa?
