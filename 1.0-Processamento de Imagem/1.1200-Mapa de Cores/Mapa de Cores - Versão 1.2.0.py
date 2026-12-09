@@ -1,8 +1,14 @@
-#A ideia aqui é mostrar a mesma imagem pintada com 21 paletas diferentes que são os nossos
-#COLOMAPS. O cv.applyColorMap tranforma a imagem em cinza entre 0 a 255,
-# Troca cada valor de cinza pelo correspondente no map escolhido
+# A ideia aqui é mostrar a mesma imagem pintada com 21 paletas diferentes,
+# que são os COLORMAPS. O cv.applyColorMap transforma a imagem em cinza
+# (valores de 0 a 255) e troca cada valor de cinza pela cor correspondente
+# no colormap escolhido.
 #
-
+# Esse método é muito usado em câmeras térmicas, mapas de profundidade e
+# imagens médicas, porque as diferenças de intensidade ficam muito mais
+# fáceis de ver em cores do que em cinza.
+#
+# Obs.: o OpenCV tem 22 colormaps (0 a 21), mas o loop mostra 7 janelas
+# com 3 imagens = 21. O DEEPGREEN (21) fica de fora.
 
 # 
 ########################################################################
@@ -53,6 +59,7 @@ def NomeMapaCor (id) :
 NomeImagem  = "Monalisa.jpg"
 dirImagem = "Imagens"  
 dirCaminhoImagem = "./Imagens/" + NomeImagem
+dirOutput = "./1.0-Processamento de Imagem/1.1200-Mapa de Cores/Output"
 ListaMonaliza = [ "Monaliza1.jpg", "Monaliza2.jpg", "Monaliza3.jpg", "Monaliza4.jpg", "Monaliza5.jpg", "Monaliza6.jpg", "Monaliza7.jpg"]
 
 # 
@@ -94,6 +101,7 @@ for iLinha in range (0,7):
         plt.title ( NomeMapaCor (iGrafico+iColuna) , fontsize=9 )     
 
     plt.tight_layout()
+    plt.savefig(dirOutput + "/" + ListaMonaliza[iLinha])   # salva a janela: Monaliza1.jpg, Monaliza2.jpg...
     plt.show ()
     iGrafico = iGrafico + 3
 
