@@ -1,0 +1,88 @@
+########################################################################
+# EXERCÍCIO 1 — Clareando e escurecendo com o cv.addWeighted
+########################################################################
+
+ANTES DE COMEÇAR
+----------------
+- Crie sua própria pasta e siga os mesmos procedimentos descritos no Aviso.txt,
+  ou crie uma pasta dentro deste módulo e faça ali os seus arquivos.
+- Prepare o ambiente como explicado no Tutorial/COMO_RODAR.txt.
+- Rode os programas sempre a partir da pasta ComputerVision (por causa do caminho ./Imagens/).
+
+O QUE VOCÊ PRECISA LEMBRAR DA AULA
+(programa "Contraste e Brilho")
+----------------------------------
+1. Brilho e contraste usam a mesma fórmula:
+
+       pixel novo = pixel x Alpha + Gamma
+
+       Alpha -> "estica" ou "encolhe" os valores (Alpha = 1: não muda nada)
+       Gamma -> "empurra" todos os valores para cima (+) ou para baixo (-)
+
+2. Quem faz essa conta é o cv.addWeighted:
+
+       cv.addWeighted(imagem, Alpha, imagem, 0, Gamma)
+
+   Ele calcula imagem x Alpha + imagem x 0 + Gamma. Como a segunda imagem
+   tem peso 0, sobra só: imagem x Alpha + Gamma.
+
+3. O resultado fica sempre "travado" entre 0 e 255:
+
+       250 + 50 = 300  ->  vira 255
+        30 - 50 = -20  ->  vira 0
+
+OBJETIVO
+--------
+O programa cria uma "imagem" de 1 linha com só 4 pixels: 0, 100, 200 e 255.
+Assim dá para ver exatamente o que acontece com cada número.
+Clareie somando 50 e escureça subtraindo 50, sem esticar (Alpha = 1).
+O próprio programa confere.
+Complete os 2 TODOs.
+
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+
+import cv2 as cv
+import numpy as np
+
+# Uma imagem cinza de 1 linha e 4 colunas
+imgPixels = np.array([[0, 100, 200, 255]], dtype=np.uint8)
+
+# TODO 1: crie a imgClara somando 50 em todos os pixels (Alpha = 1, Gamma = 50)
+imgClara = None
+
+# TODO 2: crie a imgEscura subtraindo 50 de todos os pixels
+imgEscura = None
+
+if imgClara is None or imgEscura is None:
+    print("Falta fazer o TODO 1 ou o TODO 2")
+    exit()
+
+print("Original:", imgPixels)
+print("Clara   :", imgClara)
+print("Escura  :", imgEscura)
+
+# Conferência automática (não precisa mexer daqui para baixo)
+if imgClara.tolist() == [[50, 150, 250, 255]] and imgEscura.tolist() == [[0, 50, 150, 205]]:
+    print("\nCorreto! Repare que o 255 + 50 parou no 255 e o 0 - 50 parou no 0.")
+else:
+    print("\nAinda não. O esperado era [[50 150 250 255]] e [[0 50 150 205]].")
+
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+
+Original: [[  0 100 200 255]]
+Clara   : [[ 50 150 250 255]]
+Escura  : [[  0  50 150 205]]
+
+Correto! Repare que o 255 + 50 parou no 255 e o 0 - 50 parou no 0.
+
+Dica: os dois TODOs são iguais, só muda o sinal do Gamma.
+
+------------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+Imprima imgPixels + 50, fazendo a soma direto com o NumPy, sem o cv.addWeighted.
+O que aconteceu com o 255? Por que isso estragaria uma foto?

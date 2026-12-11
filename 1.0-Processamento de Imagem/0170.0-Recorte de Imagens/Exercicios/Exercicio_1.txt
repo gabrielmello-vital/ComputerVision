@@ -1,0 +1,100 @@
+########################################################################
+# EXERCÍCIO 1 — Recortando um retângulo com o fatiamento
+########################################################################
+
+ANTES DE COMEÇAR
+----------------
+- Crie sua própria pasta e siga os mesmos procedimentos descritos no Aviso.txt,
+  ou crie uma pasta dentro deste módulo e faça ali os seus arquivos.
+- Prepare o ambiente como explicado no Tutorial/COMO_RODAR.txt.
+- Rode os programas sempre a partir da pasta ComputerVision (por causa do caminho ./Imagens/).
+
+O QUE VOCÊ PRECISA LEMBRAR DA AULA
+(programa "Recorte de Imagem - Exemplo 1")
+----------------------------------
+1. Recortar é pegar um pedaço da matriz com o fatiamento:
+
+       imagem[linha inicial : linha final, coluna inicial : coluna final]
+
+   ATENÇÃO À ORDEM: primeiro as LINHAS (y), depois as COLUNAS (x).
+   Os pontos do OpenCV (cv.rectangle, por exemplo) são ao contrário: (x, y).
+
+       Ponto (x=50, y=80)  ->  na matriz fica  imagem[80, 50]
+
+2. O número final do fatiamento NÃO entra, igual ao range do Python:
+
+       imagem[10:20, ...]  -> linhas 10, 11, ..., 19  (10 linhas)
+
+3. O shape de uma imagem colorida é (altura, largura, canais):
+
+       Altura, Largura, Canais = imagem.shape
+
+OBJETIVO
+--------
+O programa cria uma imagem preta de 300 x 200 pixels com um retângulo branco:
+
+    colunas (x) de 50 até 149
+    linhas  (y) de 80 até 129
+
+Recorte EXATAMENTE o retângulo branco: nenhum pixel preto pode vir junto
+e nenhum pixel branco pode ficar de fora. O próprio programa confere.
+Complete os 2 TODOs.
+
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+
+import cv2 as cv
+import numpy as np
+
+# Imagem preta: 200 de altura, 300 de largura, 3 canais
+imgBase = np.zeros((200, 300, 3), dtype=np.uint8)
+
+# Retângulo branco preenchido (espessura -1) de (x=50, y=80) até (x=149, y=129)
+cv.rectangle(imgBase, (50, 80), (149, 129), (255, 255, 255), -1)
+
+# TODO 1: recorte o retângulo branco com o fatiamento
+#         (lembre: primeiro linhas, depois colunas, e o número final não entra)
+imgRecorte = None
+
+if imgRecorte is None:
+    print("Falta fazer o TODO 1")
+    exit()
+
+# TODO 2: pegue a altura e a largura do recorte usando o shape
+Altura = None
+Largura = None
+
+print("Altura do recorte :", Altura)
+print("Largura do recorte:", Largura)
+
+# Conferência automática (não precisa mexer daqui para baixo)
+if imgRecorte.shape == (50, 100, 3) and imgRecorte.min() == 255 and (Altura, Largura) == (50, 100):
+    print("\nCorreto! O recorte tem só o retângulo branco: 50 de altura e 100 de largura.")
+elif imgRecorte.size > 0 and imgRecorte.min() == 0:
+    print("\nAinda não. Veio algum pixel PRETO junto: o recorte passou do retângulo.")
+else:
+    print("\nAinda não. O recorte deveria ter 50 de altura e 100 de largura.")
+
+cv.imshow("Imagem", imgBase)
+cv.imshow("Recorte", imgRecorte)
+cv.waitKey(0)
+cv.destroyAllWindows()
+
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+
+Altura do recorte : 50
+Largura do recorte: 100
+
+Correto! O recorte tem só o retângulo branco: 50 de altura e 100 de largura.
+
+Dica: o retângulo vai até a linha 129. Como o número final do fatiamento
+não entra, qual número você precisa escrever para a linha 129 entrar?
+
+------------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+Troque a ordem e escreva as colunas antes das linhas no fatiamento.
+O que aparece na tela? Por que a conferência reclama?

@@ -1,0 +1,118 @@
+########################################################################
+# EXERCÍCIO 3 — Pneu ou aro? Tratando a imagem antes da busca
+########################################################################
+
+ANTES DE COMEÇAR
+----------------
+- Crie sua própria pasta e siga os mesmos procedimentos descritos no Aviso.txt,
+  ou crie uma pasta dentro deste módulo e faça ali os seus arquivos.
+- Prepare o ambiente como explicado no Tutorial/COMO_RODAR.txt.
+- Rode os programas sempre a partir da pasta ComputerVision (por causa do caminho ./Imagens/).
+
+O QUE VOCÊ PRECISA LEMBRAR DA AULA
+(programa "Detecção de Círculos - Com Ajustes")
+----------------------------------
+1. Sem tratamento, a foto da bicicleta dá 5 círculos, quase todos falsos.
+   O programa "Com Ajustes" trata a imagem antes, em duas etapas:
+
+2. Desfoque (média dos vizinhos numa janela 9 x 9):
+
+       imgCinza = cv.GaussianBlur(imgCinza, (9, 9), 0)
+
+3. Morfologia, com um "pincel" quadrado de 5 x 5 (o kernel):
+
+       imgCinza = cv.morphologyEx(imgCinza, cv.MORPH_OPEN, kernel)
+       imgCinza = cv.morphologyEx(imgCinza, cv.MORPH_CLOSE, kernel)
+
+       MORPH_OPEN  -> apaga pontinhos claros menores que o pincel
+       MORPH_CLOSE -> fecha buraquinhos escuros menores que o pincel
+
+4. Só com o desfoque, as rodas já são encontradas, mas pelo PNEU (círculo de
+   fora, raio de uns 106). Com a morfologia, o círculo encontrado passa a ser
+   o ARO (círculo de dentro, raio de uns 83).
+
+OBJETIVO
+--------
+Fazer o tratamento da imagem em duas etapas e ver o resultado mudar a cada uma:
+    sem nada           -> 5 círculos (com os falsos)
+    só com o TODO 1    -> 2 círculos, pelo pneu
+    com o TODO 1 e o 2 -> 2 círculos, pelo aro
+Faça um TODO de cada vez e rode depois de cada um.
+O próprio programa diz em qual etapa você está.
+
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+
+import cv2 as cv
+import numpy as np
+
+imgBase = cv.imread("./Imagens/Bicicleta.jpg")
+
+if imgBase is None:
+    print("Não Foi Localizada a Imagem")
+    exit()
+
+imgBase = cv.resize(imgBase, (0, 0), fx=0.2, fy=0.2, interpolation=cv.INTER_AREA)
+imgCinza = cv.cvtColor(imgBase, cv.COLOR_BGR2GRAY)
+
+kernel = np.ones((5, 5), np.uint8)
+
+# TODO 1: suavize a imgCinza com o GaussianBlur, janela de 9 x 9
+
+# TODO 2: aplique a abertura (MORPH_OPEN) e depois o fechamento (MORPH_CLOSE)
+#         na imgCinza, usando o kernel
+
+Circulos = cv.HoughCircles(imgCinza, cv.HOUGH_GRADIENT, dp=0.9, minDist=300,
+                           param1=200, param2=40, minRadius=50, maxRadius=400)
+
+if Circulos is None:
+    print("Nenhum círculo foi encontrado.")
+    exit()
+
+lstCirculos = np.uint16(np.around(Circulos))
+print("Círculos encontrados:", lstCirculos.shape[1])
+for i in lstCirculos[0, :]:
+    print("   centro (", i[0], ",", i[1], ")   raio =", i[2])
+
+# Conferência automática (não precisa mexer daqui para baixo)
+Raios = [int(c[2]) for c in lstCirculos[0]]
+if len(Raios) > 2:
+    print("\nEtapa 0: ainda tem círculos falsos. Faça o TODO 1.")
+elif len(Raios) == 2 and min(Raios) > 95:
+    print("\nEtapa 1: achou as 2 rodas pelo PNEU. Agora faça o TODO 2.")
+elif len(Raios) == 2:
+    print("\nCorreto! Achou as 2 rodas pelo ARO, igual ao programa da aula.")
+else:
+    print("\nAinda não. Confira os TODOs.")
+
+imgCirculos = imgBase.copy()
+for i in lstCirculos[0, :]:
+    cv.circle(imgCirculos, (i[0], i[1]), i[2], (0, 255, 128), 5)
+    cv.circle(imgCirculos, (i[0], i[1]), 2, (0, 0, 255), 5)
+
+cv.imshow("Circulos", imgCirculos)
+cv.waitKey(0)
+cv.destroyAllWindows()
+
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+
+Sem fazer nada: 5 círculos -> "Etapa 0"
+Só com o TODO 1: 2 círculos de raio 105 e 107 -> "Etapa 1"
+Com os dois TODOs:
+
+Círculos encontrados: 2
+   centro ( 204 , 282 )   raio = 84
+   centro ( 508 , 310 )   raio = 82
+
+Correto! Achou as 2 rodas pelo ARO, igual ao programa da aula.
+
+Dica: são 3 linhas no total, iguais às do programa "Com Ajustes".
+
+------------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+Com os dois TODOs feitos, troque o minDist de 300 para 350. Uma das rodas
+some. Por quê? (Dica: calcule a distância entre os dois centros.)

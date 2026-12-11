@@ -1,0 +1,110 @@
+########################################################################
+# EXERCÍCIO 1 — Encontrando as moedas
+########################################################################
+
+ANTES DE COMEÇAR
+----------------
+- Crie sua própria pasta e siga os mesmos procedimentos descritos no Aviso.txt,
+  ou crie uma pasta dentro deste módulo e faça ali os seus arquivos.
+- Prepare o ambiente como explicado no Tutorial/COMO_RODAR.txt.
+- Rode os programas sempre a partir da pasta ComputerVision (por causa do caminho ./Imagens/).
+
+O QUE VOCÊ PRECISA LEMBRAR DA AULA
+(programas "Detecção de Círculos - Sem Ajustes" e "Com Ajustes")
+----------------------------------
+1. O HoughCircles só aceita imagem em CINZA (1 canal).
+
+2. Antes de procurar, vale suavizar a imagem com o GaussianBlur, que troca cada
+   pixel pela média dos vizinhos e apaga as bordas pequenas e bagunçadas:
+
+       imgCinza = cv.GaussianBlur(imgCinza, (5, 5), 0)
+
+       (5, 5) -> tamanho da janela da média (sempre números ímpares)
+       0      -> o OpenCV calcula sozinho o quanto desfocar
+
+3. A busca:
+
+       cv.HoughCircles(imagem, cv.HOUGH_GRADIENT, dp=..., minDist=..., param1=...,
+                       param2=..., minRadius=..., maxRadius=...)
+
+       minDist   -> distância mínima entre dois centros
+       param1    -> quão forte uma borda precisa ser para contar
+       param2    -> votos mínimos para aceitar um círculo
+       minRadius / maxRadius -> menor e maior raio procurados
+
+4. Se não achar nada, ele devolve None. Se achar, cada círculo tem 3 números:
+   x do centro, y do centro e raio.
+
+OBJETIVO
+--------
+O programa desenha 3 "moedas" cinza-escuras num fundo claro, com raios
+40, 50 e 70. Encontre as 3 com o HoughCircles.
+O próprio programa confere os raios encontrados.
+Complete os 2 TODOs.
+
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+
+import cv2 as cv
+import numpy as np
+
+# Fundo claro com 3 moedas escuras (círculos preenchidos, espessura -1)
+imgBase = np.full((400, 600, 3), 230, dtype=np.uint8)
+cv.circle(imgBase, (120, 200), 50, (60, 60, 60), -1)
+cv.circle(imgBase, (300, 200), 70, (60, 60, 60), -1)
+cv.circle(imgBase, (480, 220), 40, (60, 60, 60), -1)
+
+imgCinza = cv.cvtColor(imgBase, cv.COLOR_BGR2GRAY)
+
+# TODO 1: suavize a imgCinza com o GaussianBlur, janela de 5 x 5
+
+# TODO 2: procure os círculos na imgCinza com o HoughCircles, usando:
+#         dp = 1, minDist = 50, param1 = 100, param2 = 30,
+#         minRadius = 20, maxRadius = 100
+Circulos = None
+
+if Circulos is None:
+    print("Nenhum círculo foi encontrado (falta o TODO 2, ou confira o TODO 1).")
+    exit()
+
+lstCirculos = np.uint16(np.around(Circulos))
+Raios = sorted(int(c[2]) for c in lstCirculos[0])
+
+print("Círculos encontrados:", len(Raios))
+print("Raios (do menor para o maior):", Raios)
+
+# Conferência automática (não precisa mexer daqui para baixo)
+if Raios == [40, 50, 70]:
+    print("\nCorreto! As 3 moedas foram encontradas, com os raios certos.")
+else:
+    print("\nAinda não. O esperado era 3 círculos com raios [40, 50, 70].")
+
+for i in lstCirculos[0, :]:
+    cv.circle(imgBase, (i[0], i[1]), i[2], (0, 255, 128), 3)
+    cv.circle(imgBase, (i[0], i[1]), 2, (0, 0, 255), 3)
+
+cv.imshow("Moedas Encontradas", imgBase)
+cv.waitKey(0)
+cv.destroyAllWindows()
+
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+
+Círculos encontrados: 3
+Raios (do menor para o maior): [40, 50, 70]
+
+Correto! As 3 moedas foram encontradas, com os raios certos.
+
+E uma janela com as 3 moedas contornadas em verde e o centro em vermelho.
+
+Dica: os nomes dos parâmetros podem ser escritos igual ao programa da aula,
+um por linha (dp = 1, minDist = 50, ...).
+
+------------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+Apague (ou comente) a linha do TODO 1 e rode de novo. Quantos círculos ele
+achou? Por que um círculo perfeito, desenhado pelo computador, precisa de
+desfoque para ser encontrado?

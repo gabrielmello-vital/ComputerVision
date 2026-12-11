@@ -1,0 +1,111 @@
+########################################################################
+# EXERCÍCIO 2 — Dando zoom no bule de chá
+########################################################################
+
+ANTES DE COMEÇAR
+----------------
+- Crie sua própria pasta e siga os mesmos procedimentos descritos no Aviso.txt,
+  ou crie uma pasta dentro deste módulo e faça ali os seus arquivos.
+- Prepare o ambiente como explicado no Tutorial/COMO_RODAR.txt.
+- Rode os programas sempre a partir da pasta ComputerVision (por causa do caminho ./Imagens/).
+
+O QUE VOCÊ PRECISA LEMBRAR DA AULA
+(programa "Recorte de Imagem - Exemplo 2")
+----------------------------------
+1. O cv.rectangle desenha DIRETO na imagem que recebe. Por isso o programa
+   guarda uma cópia limpa ANTES de desenhar:
+
+       ImagemOriginal = ImagemReduzida.copy()
+
+   O recorte tem que sair da cópia limpa. Se sair da imagem com o desenho,
+   a borda vermelha vem junto no recorte.
+
+2. Recorte com fatiamento, na ordem [linhas (y), colunas (x)]:
+
+       Ponto inicial (x1, y1) e ponto final (x2, y2)  ->  imagem[y1:y2, x1:x2]
+
+3. Para ampliar a imagem pelo mesmo fator na largura e na altura:
+
+       cv.resize(imagem, None, fx=3, fy=3)    -> fica 3 vezes maior
+
+OBJETIVO
+--------
+O programa reduz a foto da mesa e marca o bule de chá com um retângulo vermelho,
+de (x=190, y=400) até (x=285, y=500). Recorte o bule e amplie 3 vezes.
+O próprio programa confere o tamanho e se a borda vermelha ficou de fora.
+Complete os 2 TODOs.
+
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+
+import cv2 as cv
+import matplotlib.pyplot as plt
+
+imgBase = cv.imread("./Imagens/Mesa.jpg", cv.IMREAD_COLOR)
+
+if imgBase is None:
+    print("Não Foi Localizada a Imagem")
+    exit()
+
+# Reduz para 10% (igual ao programa da aula)
+ImagemReduzida = cv.resize(imgBase, (0, 0), fx=0.1, fy=0.1, interpolation=cv.INTER_AREA)
+ImagemOriginal = ImagemReduzida.copy()
+
+# Marca o bule com um retângulo vermelho
+cv.rectangle(ImagemReduzida, (190, 400), (285, 500), (0, 0, 255), 3)
+
+# TODO 1: recorte o bule (de x=190 até 285 e de y=400 até 500)
+#         Atenção: de qual das duas imagens o recorte deve sair?
+RecorteBule = None
+
+# TODO 2: amplie o RecorteBule 3 vezes com o cv.resize
+imgAumentada = None
+
+if RecorteBule is None or imgAumentada is None:
+    print("Falta fazer o TODO 1 ou o TODO 2")
+    exit()
+
+print("Tamanho do recorte  :", RecorteBule.shape)
+print("Tamanho da ampliação:", imgAumentada.shape)
+
+# Conferência automática (não precisa mexer daqui para baixo)
+BordaVermelha = list(RecorteBule[0, 0]) == [0, 0, 255]
+if RecorteBule.shape == (100, 95, 3) and not BordaVermelha and imgAumentada.shape == (300, 285, 3):
+    print("\nCorreto! Recorte de 95 x 100 sem a borda, ampliado para 285 x 300.")
+elif BordaVermelha:
+    print("\nAinda não. A borda vermelha veio junto: recorte da cópia limpa.")
+else:
+    print("\nAinda não. Confira as coordenadas do recorte e o fator do zoom.")
+
+Grafico = plt.figure(figsize=(10, 5))
+
+Grafico.add_subplot(1, 2, 1)
+plt.imshow(cv.cvtColor(ImagemReduzida, cv.COLOR_BGR2RGB))
+plt.title("Recorte Projetado")
+
+Grafico.add_subplot(1, 2, 2)
+plt.imshow(cv.cvtColor(imgAumentada, cv.COLOR_BGR2RGB))
+plt.title("Bule Ampliado")
+
+plt.tight_layout()
+plt.show()
+
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+
+Tamanho do recorte  : (100, 95, 3)
+Tamanho da ampliação: (300, 285, 3)
+
+Correto! Recorte de 95 x 100 sem a borda, ampliado para 285 x 300.
+
+E uma janela com a foto marcada e o bule ampliado, sem nenhuma borda vermelha.
+
+Dica: no shape aparece primeiro a altura (100) e depois a largura (95).
+
+------------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+O bule ampliado ficou mais borrado que a foto original. Por quê?
+(Lembre do zoom digital do celular, citado no programa da aula.)

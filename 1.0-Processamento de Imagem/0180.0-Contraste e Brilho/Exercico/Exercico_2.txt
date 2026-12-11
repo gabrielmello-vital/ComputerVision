@@ -1,0 +1,93 @@
+########################################################################
+# EXERCÍCIO 2 — Aumentando o contraste em volta do cinza médio
+########################################################################
+
+ANTES DE COMEÇAR
+----------------
+- Crie sua própria pasta e siga os mesmos procedimentos descritos no Aviso.txt,
+  ou crie uma pasta dentro deste módulo e faça ali os seus arquivos.
+- Prepare o ambiente como explicado no Tutorial/COMO_RODAR.txt.
+- Rode os programas sempre a partir da pasta ComputerVision (por causa do caminho ./Imagens/).
+
+O QUE VOCÊ PRECISA LEMBRAR DA AULA
+(programa "Contraste e Brilho")
+----------------------------------
+1. O contraste afasta (ou aproxima) os pixels do cinza médio, 127.
+   O 127 fica parado e os outros valores se afastam dele:
+
+       pixel novo = (pixel - 127) x Alpha + 127
+
+       Alpha maior que 1 -> mais contraste (claro mais claro, escuro mais escuro)
+       Alpha menor que 1 -> menos contraste (tudo mais perto do cinza)
+
+2. Para usar o cv.addWeighted, a fórmula é reescrita como pixel x Alpha + Gamma,
+   com:
+
+       Gamma = 127 x (1 - Alpha)
+
+       Ex.: Alpha = 2  ->  Gamma = 127 x (1 - 2) = -127
+
+3. Depois é a mesma chamada do brilho:
+
+       cv.addWeighted(imagem, Alpha, imagem, 0, Gamma)
+
+OBJETIVO
+--------
+O programa cria uma "imagem" de 3 pixels: 77 (escuro), 127 (cinza médio) e
+177 (claro). Dobre o contraste (Alpha = 2): o escuro tem que ficar mais
+escuro, o claro mais claro e o 127 tem que continuar 127.
+O próprio programa confere.
+Complete os 2 TODOs.
+
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+
+import cv2 as cv
+import numpy as np
+
+# Uma imagem cinza de 1 linha e 3 colunas
+imgPixels = np.array([[77, 127, 177]], dtype=np.uint8)
+
+Alpha = 2
+
+# TODO 1: calcule o Gamma que deixa o 127 parado
+Gamma = None
+
+# TODO 2: aplique o contraste com o cv.addWeighted, usando o Alpha e o Gamma
+imgContraste = None
+
+if Gamma is None or imgContraste is None:
+    print("Falta fazer o TODO 1 ou o TODO 2")
+    exit()
+
+print("Gamma    :", Gamma)
+print("Original :", imgPixels)
+print("Contraste:", imgContraste)
+
+# Conferência automática (não precisa mexer daqui para baixo)
+if imgContraste.tolist() == [[27, 127, 227]]:
+    print("\nCorreto! O 77 desceu 50, o 177 subiu 50 e o 127 ficou parado.")
+elif imgContraste[0, 1] != 127:
+    print("\nAinda não. O 127 deveria ficar parado: confira o Gamma.")
+else:
+    print("\nAinda não. O esperado era [[ 27 127 227]].")
+
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+
+Gamma    : -127
+Original : [[ 77 127 177]]
+Contraste: [[ 27 127 227]]
+
+Correto! O 77 desceu 50, o 177 subiu 50 e o 127 ficou parado.
+
+Dica: confira na mão com a fórmula do lembrete:
+(177 - 127) x 2 + 127 = 227
+
+------------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+Troque o Alpha para 0.5 e rode de novo (a conferência vai reclamar, tudo bem).
+Para onde foram os três pixels? A imagem ficou com mais ou menos contraste?

@@ -1,0 +1,99 @@
+########################################################################
+# EXERCÍCIO 2 — Quantos votos um círculo precisa?
+########################################################################
+
+ANTES DE COMEÇAR
+----------------
+- Crie sua própria pasta e siga os mesmos procedimentos descritos no Aviso.txt,
+  ou crie uma pasta dentro deste módulo e faça ali os seus arquivos.
+- Prepare o ambiente como explicado no Tutorial/COMO_RODAR.txt.
+- Rode os programas sempre a partir da pasta ComputerVision (por causa do caminho ./Imagens/).
+
+O QUE VOCÊ PRECISA LEMBRAR DA AULA
+(programa "Detecção de Círculos - Sem Ajustes")
+----------------------------------
+1. Cada ponto de borda "vota" nos lugares onde poderia estar o centro de um
+   círculo. O param2 é a quantidade MÍNIMA de votos para aceitar um círculo:
+
+       param2 menor -> aceita mais círculos (inclusive os falsos)
+       param2 maior -> aceita menos, só os mais "certos"
+
+2. Os parâmetros usados na aula:
+
+       cv.HoughCircles(imgCinza, cv.HOUGH_GRADIENT, dp = 0.9, minDist = 300,
+                       param1 = 200, param2 = 40, minRadius = 50, maxRadius = 400)
+
+3. Se não achar nenhum círculo, o HoughCircles devolve None.
+   Se achar, o resultado tem formato (1, quantidade, 3), então:
+
+       Circulos.shape[1]  -> quantos círculos foram encontrados
+
+OBJETIVO
+--------
+Rodar o HoughCircles na foto da bicicleta (sem ajustes, igual à aula) cinco
+vezes, mudando só o param2: 20, 30, 40, 60 e 80. Para cada valor, contar
+quantos círculos foram encontrados.
+O próprio programa confere a contagem.
+Complete os 2 TODOs.
+
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+
+import cv2 as cv
+
+imgBase = cv.imread("./Imagens/Bicicleta.jpg")
+
+if imgBase is None:
+    print("Não Foi Localizada a Imagem")
+    exit()
+
+imgBase = cv.resize(imgBase, (0, 0), fx=0.2, fy=0.2, interpolation=cv.INTER_AREA)
+imgCinza = cv.cvtColor(imgBase, cv.COLOR_BGR2GRAY)
+
+lstContagem = []
+
+for Votos in [20, 30, 40, 60, 80]:
+
+    # TODO 1: procure os círculos com os parâmetros da aula,
+    #         trocando só o param2 por Votos
+    Circulos = None
+
+    # TODO 2: guarde em Quantidade quantos círculos foram encontrados
+    #         (cuidado: se não achar nenhum, Circulos é None e a quantidade é 0)
+    Quantidade = None
+
+    if Quantidade is None:
+        print("Falta fazer o TODO 1 ou o TODO 2")
+        exit()
+
+    print("param2 =", Votos, "->", Quantidade, "círculos")
+    lstContagem.append(Quantidade)
+
+# Conferência automática (não precisa mexer daqui para baixo)
+if lstContagem == [9, 6, 5, 3, 2]:
+    print("\nCorreto! Quanto mais votos exigidos, menos círculos passam.")
+else:
+    print("\nAinda não. O esperado era [9, 6, 5, 3, 2].")
+
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+
+param2 = 20 -> 9 círculos
+param2 = 30 -> 6 círculos
+param2 = 40 -> 5 círculos
+param2 = 60 -> 3 círculos
+param2 = 80 -> 2 círculos
+
+Correto! Quanto mais votos exigidos, menos círculos passam.
+
+Dica: no TODO 2, use um if: se Circulos for None, a Quantidade é 0;
+senão, é Circulos.shape[1].
+
+------------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+Com param2 = 80, os 2 círculos que sobram são justamente as duas rodas.
+Então por que a aula não usou simplesmente param2 = 80, em vez de tratar
+a imagem antes ("Com Ajustes")? O que poderia dar errado numa outra foto?

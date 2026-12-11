@@ -1,0 +1,109 @@
+########################################################################
+# EXERCÍCIO 3 — Sua própria barra de brilho
+########################################################################
+
+ANTES DE COMEÇAR
+----------------
+- Crie sua própria pasta e siga os mesmos procedimentos descritos no Aviso.txt,
+  ou crie uma pasta dentro deste módulo e faça ali os seus arquivos.
+- Prepare o ambiente como explicado no Tutorial/COMO_RODAR.txt.
+- Rode os programas sempre a partir da pasta ComputerVision (por causa do caminho ./Imagens/).
+
+O QUE VOCÊ PRECISA LEMBRAR DA AULA
+(programa "Contraste e Brilho")
+----------------------------------
+1. Para criar uma barra deslizante numa janela:
+
+       cv.createTrackbar(nome, janela, posição inicial, posição máxima, função)
+
+       - a barra vai de 0 até a posição máxima (não aceita negativos)
+       - a função é chamada AUTOMATICAMENTE toda vez que a barra se mexe
+       - a janela precisa existir antes (cv.namedWindow)
+
+2. Para ler a posição atual de uma barra:
+
+       cv.getTrackbarPos(nome, janela)
+
+3. Como a barra não tem números negativos, o MEIO dela quer dizer "sem
+   mudança". Subtraindo o meio, a posição vira um ajuste com sinal:
+
+       barra de 0 a 200, meio 100:   posição 150 -> +50   posição 30 -> -70
+
+OBJETIVO
+--------
+Criar uma janela com a foto do girassol e UMA barra, "Brilho", que vai de
+0 a 200 e começa em 100. Mexendo a barra, a foto fica mais clara ou mais escura
+(Gamma = posição - 100, com Alpha = 1).
+Este exercício é conferido olhando: mexa a barra e veja a foto mudar.
+Para sair, clique na janela e aperte qualquer tecla.
+Complete os 2 TODOs.
+
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+
+import cv2 as cv
+
+imgBase = cv.imread("./Imagens/Girassol.png", cv.IMREAD_COLOR)
+
+if imgBase is None:
+    print("Não Foi Localizada a Imagem")
+    exit()
+
+imgResultado = imgBase
+PosBrilho = 100
+
+# Chamada automaticamente toda vez que a barra se mexe
+def AjustaBrilho(Posicao):
+    global imgResultado, PosBrilho
+
+    # TODO 2: leia a posição da barra "Brilho" da janela "Ajuste"
+    PosBrilho = None
+
+    if PosBrilho is None:
+        return
+
+    Gamma = PosBrilho - 100
+    imgResultado = cv.addWeighted(imgBase, 1, imgBase, 0, Gamma)
+    cv.imshow("Ajuste", imgResultado)
+
+cv.namedWindow("Ajuste")
+cv.imshow("Ajuste", imgBase)
+
+# TODO 1: crie a barra "Brilho" na janela "Ajuste", começando em 100,
+#         com posição máxima 200, chamando a função AjustaBrilho
+
+AjustaBrilho(100)    # mostra a foto uma vez antes de mexer na barra
+
+cv.waitKey(0)
+cv.destroyAllWindows()
+
+if PosBrilho is None:
+    print("Falta fazer o TODO 2")
+    exit()
+
+print("Posição final da barra:", PosBrilho)
+print("Média dos pixels: original", round(imgBase.mean(), 1),
+      "-> resultado", round(imgResultado.mean(), 1))
+
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+
+Uma janela com a foto e a barra "Brilho" em cima. Arrastando a barra para a
+direita a foto clareia, e para a esquerda ela escurece. Ao sair, por exemplo:
+
+Posição final da barra: 160
+Média dos pixels: original 96.5 -> resultado 152.4
+
+(os números dependem de onde você deixou a barra; com a barra em 100,
+as duas médias ficam iguais)
+
+Dica: se aparecer um erro no cv.getTrackbarPos, confira se o TODO 1 foi
+feito com o mesmo nome de barra ("Brilho") e de janela ("Ajuste").
+
+------------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+Arraste a barra até o fim (200). Por que as pétalas do girassol ficam quase
+brancas e perdem os detalhes, enquanto o fundo ainda dá para ver?

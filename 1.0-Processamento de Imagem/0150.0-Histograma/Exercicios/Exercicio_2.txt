@@ -1,0 +1,89 @@
+########################################################################
+# EXERCÍCIO 2 — Histograma dos 3 canais de uma foto colorida
+########################################################################
+
+ANTES DE COMEÇAR
+----------------
+- Crie sua própria pasta e siga os mesmos procedimentos descritos no Aviso.txt,
+  ou crie uma pasta dentro deste módulo e faça ali os seus arquivos.
+- Prepare o ambiente como explicado no Tutorial/COMO_RODAR.txt.
+- Rode os programas sempre a partir da pasta ComputerVision (por causa do caminho ./Imagens/).
+
+O QUE VOCÊ PRECISA LEMBRAR DA AULA
+(programa "Histograma Imagem Colorida em Canais")
+----------------------------------
+1. Uma imagem colorida tem 3 canais, e cada canal tem o seu próprio histograma.
+   No OpenCV a ordem dos canais é B, G, R:
+
+       cv.calcHist([imagem], [0], None, [256], [0, 256])   -> canal azul
+       cv.calcHist([imagem], [1], None, [256], [0, 256])   -> canal verde
+       cv.calcHist([imagem], [2], None, [256], [0, 256])   -> canal vermelho
+
+2. Para desenhar uma curva com cor e nome no gráfico:
+
+       plt.plot(Histograma, color="b", label="Azul")
+
+       color -> "b" = azul, "g" = verde, "r" = vermelho
+       label -> nome que aparece na legenda (a legenda é criada pelo plt.legend())
+
+3. Como ler o gráfico: curva alta perto do 255 = aquela cor está forte em muitos
+   pixels; curva alta perto do 0 = aquela cor está fraca ou apagada em muitos pixels.
+
+OBJETIVO
+--------
+Desenhar no mesmo gráfico as 3 curvas da foto dos balões, cada uma na sua cor.
+A curva azul já está pronta. Complete os 2 TODOs.
+
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+
+import cv2 as cv
+import matplotlib.pyplot as plt
+
+imgBase = cv.imread("./Imagens/Baloes.jpg", cv.IMREAD_COLOR)
+
+if imgBase is None:
+    print("Não Foi Localizada a Imagem")
+    exit()
+
+HistogramaAzul = cv.calcHist([imgBase], [0], None, [256], [0, 256])
+
+# TODO 1: calcule o HistogramaVerde e o HistogramaVermelho
+#         (lembre da ordem B, G, R para escolher o canal)
+
+Grafico = plt.figure(figsize=(10, 5))
+
+Grafico.add_subplot(1, 2, 1)
+plt.plot(HistogramaAzul, color="b", label="Azul")
+
+# TODO 2: desenhe a curva do verde e a do vermelho, cada uma com a sua cor e o seu label
+
+plt.xlim([0, 256])
+plt.xlabel("Intensidade")
+plt.ylabel("# de Pixels")
+plt.legend()
+plt.title("Histograma")
+
+Grafico.add_subplot(1, 2, 2)
+plt.imshow(cv.cvtColor(imgBase, cv.COLOR_BGR2RGB))
+plt.title("Imagem Original")
+
+plt.tight_layout()
+plt.show()
+
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+
+Um gráfico com 3 curvas e a legenda Azul / Verde / Vermelho:
+    - a curva azul tem o pico mais alto perto do 197
+    - a curva verde tem o pico mais alto perto do 185
+    - a curva vermelha tem um pico enorme bem no 0 (mais de 500 mil pixels)
+
+Dica: copie a linha da curva azul e troque o histograma, a cor e o label.
+
+------------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+Olhe o céu da foto. Por que a curva vermelha tem um pico tão grande no 0?
