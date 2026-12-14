@@ -1,0 +1,112 @@
+
+########################################################################
+# EXERCÍCIO 2 — O reflexo que estraga tudo (Percentil)
+########################################################################
+ 
+OBJETIVO
+--------
+Ver o White Patch falhar por causa de um reflexo, e consertar usando o
+percentil no lugar do máximo.
+ 
+O QUE VOCÊ PRECISA LEMBRAR
+--------------------------
+1. Um reflexo (luz batendo direto num objeto brilhante) costuma sair
+   ESTOURADO na foto: (255, 255, 255), qualquer que seja a cor da luz.
+   Aí o maior valor dos 3 canais é 255, a divisão é por 255 em todos,
+   e a correção não muda nada.
+ 
+2. O percentil 97.5 é o valor abaixo do qual estão 97,5% dos pixels.
+   Ele "ignora" os 2,5% mais claros. Se o reflexo for pequeno (menos de
+   2,5% da imagem), ele fica de fora.
+ 
+   É como medir a altura de uma turma ignorando o aluno que subiu na cadeira.
+ 
+3. np.percentile(imagem, 97.5, axis=(0, 1)) devolve 3 números: o percentil
+   de cada canal. Depois de dividir, o .clip(0, 1) trava em 1 os pixels
+   que passaram (os mais claros).
+ 
+O QUE O PROGRAMA FAZ
+--------------------
+É a mesma cena do Exercício 1, mas agora com um reflexo pequeno
+(20 pixels estourados). Você corrige a foto dos dois jeitos (máximo e
+percentil), e o programa compara a cor da folha em cada um.
+ 
+Complete os 2 TODOs e rode o programa a partir da pasta ComputerVision.
+ 
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+ 
+import numpy as np
+import matplotlib.pyplot as plt
+ 
+# Mesma cena do Exercício 1
+Cena = np.full((120, 160, 3), 150.0)          # parede cinza
+Cena[10:50, 10:60]    = [255, 255, 255]       # folha de papel branca
+Cena[70:110, 10:50]   = [200,  40,  40]       # objeto vermelho
+Cena[70:110, 60:100]  = [ 40, 180,  60]       # objeto verde
+Cena[70:110, 110:150] = [ 40,  60, 200]       # objeto azul
+ 
+Luz = np.array([1.0, 0.85, 0.6])              # luz amarelada
+imgFoto = (Cena * Luz).astype(np.uint8)
+ 
+imgFoto[15:19, 120:125] = 255                 # um reflexo estourado (4 x 5 = 20 pixels)
+ 
+# TODO 1: corrija pelo MÁXIMO de cada canal (como no Exercício 1)
+imgPeloMaximo = None
+ 
+# TODO 2: corrija pelo PERCENTIL 97.5 de cada canal, e trave entre 0 e 1 com o .clip(0, 1)
+imgPeloPercentil = None
+ 
+if imgPeloMaximo is None or imgPeloPercentil is None:
+    print("Falta fazer algum TODO")
+    exit()
+ 
+# Conferência automática (não precisa mexer daqui para baixo)
+FolhaMaximo    = imgPeloMaximo[30, 30]
+FolhaPercentil = imgPeloPercentil[30, 30]
+print("Folha corrigida pelo máximo   :", FolhaMaximo.round(2))
+print("Folha corrigida pelo percentil:", FolhaPercentil.round(2))
+ 
+if np.allclose(FolhaPercentil, 1, atol=0.01) and FolhaMaximo[2] < 0.7:
+    print("Correto! Pelo máximo, a folha continuou amarelada por causa do reflexo.")
+    print("Pelo percentil, o reflexo ficou de fora e a folha voltou a ser branca.")
+elif np.allclose(FolhaMaximo, 1, atol=0.01):
+    print("A correção pelo máximo deixou a folha branca. Ela usou o máximo de verdade?")
+else:
+    print("Ainda não. Confira o 97.5 e o axis=(0, 1) no np.percentile.")
+ 
+# Mostrando os resultados
+Grafico = plt.figure(figsize=(14, 4))
+Grafico.add_subplot(1, 3, 1)
+plt.imshow(imgFoto)
+plt.title("Foto amarelada (com reflexo)")
+Grafico.add_subplot(1, 3, 2)
+plt.imshow(imgPeloMaximo)
+plt.title("Pelo máximo")
+Grafico.add_subplot(1, 3, 3)
+plt.imshow(imgPeloPercentil)
+plt.title("Pelo percentil 97.5")
+plt.tight_layout()
+plt.show()
+ 
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+ 
+Folha corrigida pelo máximo   : [1.   0.85 0.6 ]
+Folha corrigida pelo percentil: [1. 1. 1.]
+Correto! Pelo máximo, a folha continuou amarelada por causa do reflexo.
+Pelo percentil, o reflexo ficou de fora e a folha voltou a ser branca.
+ 
+E uma janela com três imagens: a foto amarelada com um pontinho branco
+(o reflexo), a correção pelo máximo igual à foto, e a correção pelo
+percentil com as cores certas.
+ 
+------------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+Olhe os números da folha corrigida pelo máximo: (1, 0.85, 0.6). Eles são
+exatamente os números da variável Luz. Por quê?
+E se o reflexo fosse grande, ocupando 10% da foto? O percentil 97.5 ainda
+resolveria? (Dica: troque o 15:19, 120:125 por uma área maior e teste.)

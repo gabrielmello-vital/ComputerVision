@@ -5,36 +5,19 @@
 #
 import cv2 as cv
 import matplotlib.pyplot as plt
-import os
 import numpy as np
 from skimage.exposure import cumulative_distribution
 from skimage.color import rgb2gray
 from skimage.exposure import histogram, cumulative_distribution
 from skimage import img_as_ubyte
-from pathlib import Path
-
-# 
-########################################################################
-# Funções de Apoio
-########################################################################
-#
-def LimpaTerminal ():
-    if os.name == "nt":
-       _ = os.system( "cls" )
-    else:
-      _ = os.system( "clear ")
-    return ()
-
 # 
 ########################################################################
 # Definições Gerais
 ########################################################################
 #
+
 NomeImagem = "Escuridao5.jpg"
-dirRaiz = Path.home()
-dirBase = "/home/asoares/Insync/alexandre.asoares@gmail.com/OneDrive/Atividades/LocalCV"
-dirImagem = "Imagens"  
-dirCaminhoImagem = str(Path(dirRaiz, dirBase, dirImagem, NomeImagem))
+dirCaminhoImagem = "./Imagens/" + NomeImagem
 
 # 
 ########################################################################
@@ -49,7 +32,6 @@ imgBase = cv.imread ( dirCaminhoImagem, cv.IMREAD_COLOR)
 ########################################################################
 #
 if imgBase is None:
-    LimpaTerminal ()
     print( "Não Foi Localizada a Imagem : ", NomeImagem)
     exit ()
 

@@ -1,0 +1,82 @@
+########################################################################
+# EXERCÍCIO 1 — Média x Mediana
+########################################################################
+ 
+OBJETIVO
+--------
+Entender, com números, por que a mediana tira um pontinho de sal e a
+média não tira.
+ 
+O QUE VOCÊ PRECISA LEMBRAR
+--------------------------
+1. Os filtros olham uma JANELA de 3 x 3 em volta de cada pixel
+   (o pixel e seus 8 vizinhos) e trocam o pixel por um valor calculado
+   a partir desses 9 números.
+ 
+2. MÉDIA: soma os 9 valores e divide por 9. (É a ideia do filtro gaussiano,
+   que faz uma média em que o meio pesa mais.)
+   MEDIANA: coloca os 9 valores em ORDEM e pega o do meio (o 5º).
+   (É o que faz o cv.medianBlur.)
+ 
+   Exemplo com 5 números:  3  1  50  2  4
+       em ordem: 1  2  [3]  4  50   -> mediana = 3
+       média = (3 + 1 + 50 + 2 + 4) / 5 = 12
+ 
+3. No NumPy: np.mean(matriz) dá a média e np.median(matriz) dá a mediana.
+ 
+O QUE O PROGRAMA FAZ
+--------------------
+Ele cria uma janela 3 x 3 com pixels perto de 100 e um pontinho de sal
+(255) bem no meio. Você calcula a média e a mediana, e o programa confere.
+ 
+Complete os 2 TODOs e rode o programa a partir da pasta ComputerVision.
+ 
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+ 
+import numpy as np
+ 
+Janela = np.array([[100, 102,  98],
+                   [101, 255,  99],      # o 255 no meio é um pontinho de sal
+                   [103, 100,  97]])
+ 
+# TODO 1: calcule a MÉDIA dos 9 valores da Janela
+Media = None
+ 
+# TODO 2: calcule a MEDIANA dos 9 valores da Janela
+Mediana = None
+ 
+if Media is None or Mediana is None:
+    print("Falta fazer algum TODO")
+    exit()
+ 
+# Conferência automática (não precisa mexer daqui para baixo)
+print("Valores em ordem:", np.sort(Janela.flatten()))
+print("Média  :", round(Media, 1))
+print("Mediana:", Mediana)
+ 
+if round(Media, 1) == 117.2 and Mediana == 100:
+    print("Correto! A mediana ignorou o 255 (ele foi para a ponta da fila).")
+    print("A média puxou o pixel para 117: o pontinho não some, só fica mais apagado.")
+elif Media == Mediana:
+    print("Os dois deram iguais. Você usou a mesma função duas vezes?")
+else:
+    print("Ainda não. Confira as funções np.mean e np.median.")
+ 
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+ 
+Valores em ordem: [ 97  98  99 100 100 101 102 103 255]
+Média  : 117.2
+Mediana: 100.0
+Correto! A mediana ignorou o 255 (ele foi para a ponta da fila).
+A média puxou o pixel para 117: o pontinho não some, só fica mais apagado.
+ 
+------------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+Troque o 255 por 0 (um pontinho de "pimenta") e rode de novo. A conferência
+vai dizer "Ainda não", mas olhe os números: o que aconteceu com a média?
+E com a mediana? A mediana funciona para a pimenta também?

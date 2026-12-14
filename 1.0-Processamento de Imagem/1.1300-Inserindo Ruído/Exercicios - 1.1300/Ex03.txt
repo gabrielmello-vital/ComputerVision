@@ -1,0 +1,96 @@
+ 
+########################################################################
+# EXERCÍCIO 3 — O sino do ruído gaussiano
+########################################################################
+ 
+OBJETIVO
+--------
+Ver que o ruído gaussiano tem a forma de um sino: a maioria dos valores
+fica perto da média, e valores muito longe dela são raros.
+ 
+O QUE VOCÊ PRECISA LEMBRAR
+--------------------------
+1. O cv.randn(matriz, media, desvio) preenche a matriz com números sorteados
+   da curva de Gauss (o sino). Ele muda a PRÓPRIA matriz: não precisa
+   escrever "Ruido = ...", só chamar a função.
+ 
+2. A matriz precisa ser criada antes, do tamanho certo. Sem dtype, o
+   np.zeros cria float, que aceita números com vírgula e negativos.
+ 
+3. Média = o valor "central" do sino.
+   Desvio padrão = o quanto os valores se espalham em volta da média.
+   Quase todos os valores (cerca de 95%) ficam entre
+   média - 2 x desvio  e  média + 2 x desvio.
+   Exemplo: média 128 e desvio 20 -> quase tudo entre 88 e 168.
+ 
+4. Toda matriz do NumPy tem .mean() (média) e .std() (desvio padrão).
+ 
+O QUE O PROGRAMA FAZ
+--------------------
+Você vai sortear um ruído gaussiano com média 128 e desvio 20, e depois
+medir a média e o desvio do que saiu. Se o sorteio funcionou, os números
+medidos ficam bem perto dos que você pediu. No final, o histograma mostra
+o formato de sino.
+ 
+Complete os 2 TODOs e rode o programa a partir da pasta ComputerVision.
+ 
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+ 
+import cv2 as cv
+import numpy as np
+import matplotlib.pyplot as plt
+ 
+cv.setRNGSeed(7)                     # sorteio sempre igual
+ 
+Ruido = np.zeros((200, 200))         # float: aceita vírgula e negativos
+ 
+# TODO 1: preencha o Ruido usando o cv.randn, com média 128 e desvio 20
+#         (escreva só a chamada da função, nesta linha de baixo)
+ 
+ 
+# TODO 2: calcule a média e o desvio padrão do Ruido
+Media = None
+Desvio = None
+ 
+if Media is None or Desvio is None:
+    print("Falta fazer algum TODO")
+    exit()
+ 
+# Conferência automática (não precisa mexer daqui para baixo)
+print("Média medida :", round(Media, 1))
+print("Desvio medido:", round(Desvio, 1))
+ 
+if 127 < Media < 129 and 19 < Desvio < 21:
+    print("Correto! O ruído saiu com a média e o desvio que você pediu.")
+elif Media == 0:
+    print("A média deu 0: o cv.randn foi chamado?")
+else:
+    print("Ainda não. Confira os números do cv.randn (128 e 20).")
+ 
+# Histograma: quantos valores caíram em cada faixa
+plt.hist(Ruido.flatten(), bins = 60)
+plt.axvline(Media, color = "red", linestyle = "--")
+plt.title("Histograma do ruído gaussiano (o sino)")
+plt.xlabel("Valor sorteado")
+plt.ylabel("Quantidade")
+plt.show()
+ 
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+ 
+Média medida : 128.1
+Desvio medido: 20.0
+Correto! O ruído saiu com a média e o desvio que você pediu.
+ 
+E uma janela com um histograma em forma de sino, com o pico perto de 128
+(marcado pela linha vermelha tracejada).
+ 
+------------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+Troque o desvio de 20 para 50 e rode de novo. O que acontece com o sino?
+Agora pense numa imagem: um ruído com desvio 50 deixaria a foto mais ou
+menos granulada do que um com desvio 20?

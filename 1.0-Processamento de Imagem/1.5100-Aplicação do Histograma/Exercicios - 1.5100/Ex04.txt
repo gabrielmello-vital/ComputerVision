@@ -1,0 +1,110 @@
+########################################################################
+# EXERCÍCIO 4 — Você escolhe o branco (Região de Referência)
+########################################################################
+ 
+OBJETIVO
+--------
+Corrigir a foto usando uma região que NÓS sabemos que é branca (a folha),
+em vez de deixar o programa adivinhar.
+ 
+O QUE VOCÊ PRECISA LEMBRAR
+--------------------------
+1. Para recortar um pedaço da imagem, usamos o fatiamento do NumPy na ordem
+   [linhas, colunas]:
+       imagem[linha_inicio:linha_fim, coluna_inicio:coluna_fim]
+   Exemplo: imagem[10:50, 10:60] pega as linhas de 10 a 49 e as colunas
+   de 10 a 59.
+ 
+2. Depois do recorte, o maior valor de cada canal DENTRO da região vira a
+   referência de branco (como no White Patch, mas só olhando a região).
+   Dividindo a foto inteira por essa referência, a região vira branca e o
+   resto é corrigido junto.
+ 
+3. Se a região escolhida não for branca de verdade, a foto inteira fica
+   com as cores erradas.
+ 
+O QUE O PROGRAMA FAZ
+--------------------
+É a mesma cena, e a folha branca está nas linhas 10 a 49 e colunas 10 a 59.
+Você recorta a folha e calcula a referência. O programa corrige a foto e
+confere se o objeto vermelho voltou à cor que ele tinha antes da luz
+amarelada.
+ 
+Complete os 2 TODOs e rode o programa a partir da pasta ComputerVision.
+ 
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+ 
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.patches import Rectangle
+ 
+# Mesma cena dos exercícios anteriores
+Cena = np.full((120, 160, 3), 150.0)          # parede cinza
+Cena[10:50, 10:60]    = [255, 255, 255]       # folha de papel branca
+Cena[70:110, 10:50]   = [200,  40,  40]       # objeto vermelho
+Cena[70:110, 60:100]  = [ 40, 180,  60]       # objeto verde
+Cena[70:110, 110:150] = [ 40,  60, 200]       # objeto azul
+ 
+Luz = np.array([1.0, 0.85, 0.6])              # luz amarelada
+imgFoto = (Cena * Luz).astype(np.uint8)
+ 
+# TODO 1: recorte a região da folha: linhas 10 a 49 e colunas 10 a 59
+imgRegiao = None
+ 
+# TODO 2: ache o maior valor de cada canal DENTRO da região
+Referencia = None
+ 
+if imgRegiao is None or Referencia is None:
+    print("Falta fazer algum TODO")
+    exit()
+ 
+# Aplicando a correção (não precisa mexer daqui para baixo)
+imgBalanceada = (imgFoto * 1.0 / Referencia).clip(0, 1)
+ 
+# Conferência automática
+VermelhoCorrigido = imgBalanceada[90, 30]
+VermelhoVerdadeiro = Cena[90, 30] / 255       # a cor que ele tinha sob luz branca
+print("Tamanho da região recortada:", imgRegiao.shape)
+print("Referência de branco (R, G, B):", Referencia)
+print("Objeto vermelho corrigido  :", VermelhoCorrigido.round(2))
+print("Objeto vermelho verdadeiro :", VermelhoVerdadeiro.round(2))
+ 
+if np.allclose(VermelhoCorrigido, VermelhoVerdadeiro, atol=0.02):
+    print("Correto! Usando a folha como branco, o vermelho voltou à cor verdadeira.")
+elif imgRegiao.shape[:2] != (40, 50):
+    print("A região não tem 40 linhas e 50 colunas. Confira o recorte [10:50, 10:60].")
+else:
+    print("Ainda não. Confira o axis=(0, 1) no TODO 2.")
+ 
+# Mostrando o antes e o depois, com a região marcada em vermelho
+Grafico, Eixos = plt.subplots(1, 2, figsize=(10, 4))
+Eixos[0].imshow(imgFoto)
+Eixos[0].add_patch(Rectangle((10, 10), 50, 40, linewidth=2, edgecolor="r", facecolor="none"))
+Eixos[0].set_title("Foto amarelada (região em vermelho)")
+Eixos[1].imshow(imgBalanceada)
+Eixos[1].set_title("Corrigida pela região")
+plt.tight_layout()
+plt.show()
+ 
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+ 
+Tamanho da região recortada: (40, 50, 3)
+Referência de branco (R, G, B): [255 216 153]
+Objeto vermelho corrigido  : [0.78 0.16 0.16]
+Objeto vermelho verdadeiro : [0.78 0.16 0.16]
+Correto! Usando a folha como branco, o vermelho voltou à cor verdadeira.
+ 
+E uma janela com duas imagens: a foto amarelada com um retângulo vermelho
+em volta da folha, e a foto corrigida.
+ 
+------------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+Troque a região para o objeto AZUL (linhas 70 a 109, colunas 110 a 149) e
+rode de novo. Como ficou a foto? Por que escolher a região errada estraga
+a correção inteira?
+(Lembre de mudar também o Rectangle: Rectangle((110, 70), 40, 40, ...).)

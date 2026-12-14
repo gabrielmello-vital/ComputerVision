@@ -1,0 +1,109 @@
+########################################################################
+# EXERCÍCIO 5 — Dividir pela média: por que a foto estoura?
+########################################################################
+ 
+OBJETIVO
+--------
+Ver o que acontece quando a referência é a MÉDIA de cada canal, e
+consertar para a média virar cinza em vez de branco.
+ 
+O QUE VOCÊ PRECISA LEMBRAR
+--------------------------
+1. Dividindo cada canal pela sua média, um pixel com a cor MÉDIA da foto
+   vira (1, 1, 1) = BRANCO. Todo pixel mais claro que a média passa de 1,
+   e o Matplotlib (ou o .clip) trava em 1. Resultado: a foto fica
+   "estourada", muito clara.
+ 
+2. No Gray World, a média vira CINZA, não branco. Uma forma simples de
+   fazer isso é multiplicar por 0.5 depois de dividir:
+       imagem * 0.5 / média do canal
+   Assim, a cor média vira (0.5, 0.5, 0.5) = cinza médio.
+ 
+3. (imagem > 1).mean() * 100 dá a porcentagem de valores que passaram de 1.
+   (O True conta como 1 e o False como 0, então a média é a fração de True.)
+ 
+O QUE O PROGRAMA FAZ
+--------------------
+É a mesma cena. Você corrige a foto dividindo pela média, e depois do jeito
+consertado (com o 0.5). O programa conta quantos valores estouraram em cada
+caso e mostra as duas imagens.
+ 
+Complete os 2 TODOs e rode o programa a partir da pasta ComputerVision.
+ 
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+ 
+import numpy as np
+import matplotlib.pyplot as plt
+ 
+# Mesma cena dos exercícios anteriores
+Cena = np.full((120, 160, 3), 150.0)          # parede cinza
+Cena[10:50, 10:60]    = [255, 255, 255]       # folha de papel branca
+Cena[70:110, 10:50]   = [200,  40,  40]       # objeto vermelho
+Cena[70:110, 60:100]  = [ 40, 180,  60]       # objeto verde
+Cena[70:110, 110:150] = [ 40,  60, 200]       # objeto azul
+ 
+Luz = np.array([1.0, 0.85, 0.6])              # luz amarelada
+imgFoto = (Cena * Luz).astype(np.uint8)
+ 
+MediaCanais = imgFoto.mean(axis=(0, 1))       # três números: média de R, G e B
+ 
+# TODO 1: divida a imgFoto pela MediaCanais (use "* 1.0" para virar float)
+imgPelaMedia = None
+ 
+# TODO 2: faça a mesma coisa, mas multiplicando por 0.5 em vez de 1.0
+imgMediaCinza = None
+ 
+if imgPelaMedia is None or imgMediaCinza is None:
+    print("Falta fazer algum TODO")
+    exit()
+ 
+# Conferência automática (não precisa mexer daqui para baixo)
+EstouradosMedia = (imgPelaMedia > 1).mean() * 100
+EstouradosCinza = (imgMediaCinza > 1).mean() * 100
+print("Valores que estouraram (dividindo pela média):", round(EstouradosMedia, 1), "%")
+print("Valores que estouraram (com o 0.5)           :", round(EstouradosCinza, 1), "%")
+print("Parede com o 0.5:", imgMediaCinza[5, 100].round(2))
+ 
+if EstouradosMedia > 50 and EstouradosCinza == 0:
+    print("Correto! Dividindo pela média, a maior parte da foto estourou para branco.")
+    print("Com o 0.5, a média virou cinza e nada estourou.")
+elif EstouradosMedia == EstouradosCinza:
+    print("Os dois deram iguais. O TODO 2 usou o 0.5?")
+else:
+    print("Ainda não. Confira as divisões pela MediaCanais.")
+ 
+# Mostrando os resultados (o clip trava em 1 o que passou)
+Grafico = plt.figure(figsize=(14, 4))
+Grafico.add_subplot(1, 3, 1)
+plt.imshow(imgFoto)
+plt.title("Foto amarelada")
+Grafico.add_subplot(1, 3, 2)
+plt.imshow(imgPelaMedia.clip(0, 1))
+plt.title("Dividindo pela média")
+Grafico.add_subplot(1, 3, 3)
+plt.imshow(imgMediaCinza.clip(0, 1))
+plt.title("Dividindo pela média x 0.5")
+plt.tight_layout()
+plt.show()
+ 
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+ 
+Valores que estouraram (dividindo pela média): 83.3 %
+Valores que estouraram (com o 0.5)           : 0.0 %
+Parede com o 0.5: [0.51 0.51 0.51]
+Correto! Dividindo pela média, a maior parte da foto estourou para branco.
+Com o 0.5, a média virou cinza e nada estourou.
+ 
+E uma janela com três imagens: a foto amarelada, a foto dividida pela
+média quase toda branca, e a foto com o 0.5 com as cores certas.
+ 
+------------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+A parede (que é a maior parte da cena) estourou quando dividimos pela média.
+Por quê? (Dica: compare a parede na foto, (150, 127, 90), com a MediaCanais.)
+O que aconteceria com uma foto bem escura, quase toda abaixo da média?

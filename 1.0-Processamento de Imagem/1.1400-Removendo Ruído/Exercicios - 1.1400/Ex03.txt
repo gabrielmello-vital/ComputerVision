@@ -1,0 +1,123 @@
+########################################################################
+# EXERCÍCIO 3 — Janela pequena ou janela grande?
+########################################################################
+ 
+OBJETIVO
+--------
+Ver a troca que todo filtro faz: quanto maior a janela, menos ruído,
+mas também menos nitidez nas bordas.
+ 
+O QUE VOCÊ PRECISA LEMBRAR
+--------------------------
+1. No cv.GaussianBlur(imagem, (tamanho, tamanho), 0), o tamanho da janela
+   diz quantos vizinhos entram na média:
+       (3, 3)   -> 9 pixels
+       (15, 15) -> 225 pixels
+ 
+2. Janela maior = a média usa mais vizinhos = o ruído diminui mais.
+   Mas numa BORDA (onde a imagem muda de escuro para claro), a janela
+   grande mistura os dois lados, e a borda fica borrada.
+ 
+3. O programa mede duas coisas:
+       Granulado: o desvio padrão numa parte lisa da imagem.
+                  Quanto MENOR, menos ruído.
+       Degrau:    a diferença entre os dois lados da borda.
+                  Na imagem limpa é 130 (190 - 60). Quanto mais perto de
+                  130, mais nítida a borda.
+ 
+O QUE O PROGRAMA FAZ
+--------------------
+Ele cria uma imagem com uma borda bem marcada (metade esquerda escura,
+valor 60, e metade direita clara, valor 190) e coloca ruído gaussiano nela.
+Você aplica o filtro gaussiano com janela 3 x 3 e com janela 15 x 15,
+e o programa mede o granulado e a borda de cada resultado.
+ 
+Complete os 2 TODOs e rode o programa a partir da pasta ComputerVision.
+ 
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+ 
+import cv2 as cv
+import numpy as np
+import matplotlib.pyplot as plt
+ 
+cv.setRNGSeed(7)                     # sorteio sempre igual
+ 
+# Imagem limpa: metade esquerda 60 (escura), metade direita 190 (clara)
+imgLimpa = np.zeros((100, 100), dtype=np.float32)
+imgLimpa[:, :50] = 60
+imgLimpa[:, 50:] = 190
+ 
+# Ruído gaussiano com média 0 (só granula, não clareia) e desvio 20
+Ruido = np.zeros((100, 100), dtype=np.float32)
+cv.randn(Ruido, 0, 20)
+imgSuja = np.clip(imgLimpa + Ruido, 0, 255).astype(np.uint8)
+ 
+# TODO 1: aplique o filtro gaussiano com janela 3 x 3 na imgSuja
+imgJanela3 = None
+ 
+# TODO 2: aplique o filtro gaussiano com janela 15 x 15 na imgSuja
+imgJanela15 = None
+ 
+if imgJanela3 is None or imgJanela15 is None:
+    print("Falta fazer algum TODO")
+    exit()
+ 
+# Conferência automática (não precisa mexer daqui para baixo)
+def Medidas ( img ):
+    Granulado = img[:, 5:40].std()                    # parte lisa da esquerda
+    Degrau = img[:, 51].mean() - img[:, 48].mean()    # um lado da borda menos o outro
+    return round(float(Granulado), 1), round(float(Degrau), 1)
+ 
+GranSuja, DegSuja = Medidas(imgSuja)
+Gran3, Deg3 = Medidas(imgJanela3)
+Gran15, Deg15 = Medidas(imgJanela15)
+print("                 Granulado   Degrau")
+print("Com ruído      :", GranSuja, "      ", DegSuja)
+print("Janela 3 x 3   :", Gran3, "       ", Deg3)
+print("Janela 15 x 15 :", Gran15, "       ", Deg15)
+ 
+if Gran15 < Gran3 < GranSuja and Deg15 < Deg3:
+    print("Correto! A janela 15 x 15 tirou mais ruído, mas borrou a borda.")
+    print("A janela 3 x 3 tirou menos ruído, mas manteve a borda nítida.")
+elif Gran3 < Gran15:
+    print("As janelas parecem trocadas. A de 3 x 3 deveria tirar MENOS ruído.")
+else:
+    print("Ainda não. Confira os tamanhos: (3, 3) e (15, 15).")
+ 
+# Mostrando os resultados
+Grafico = plt.figure(figsize=(12, 4))
+Grafico.add_subplot(1, 3, 1)
+plt.imshow(imgSuja, cmap = "gray", vmin = 0, vmax = 255)
+plt.title("Com ruído")
+Grafico.add_subplot(1, 3, 2)
+plt.imshow(imgJanela3, cmap = "gray", vmin = 0, vmax = 255)
+plt.title("Gaussiano 3 x 3")
+Grafico.add_subplot(1, 3, 3)
+plt.imshow(imgJanela15, cmap = "gray", vmin = 0, vmax = 255)
+plt.title("Gaussiano 15 x 15")
+plt.tight_layout()
+plt.show()
+ 
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+ 
+                 Granulado   Degrau
+Com ruído      : 19.7        131.0
+Janela 3 x 3   : 7.3         131.6
+Janela 15 x 15 : 2.1         56.9
+Correto! A janela 15 x 15 tirou mais ruído, mas borrou a borda.
+A janela 3 x 3 tirou menos ruído, mas manteve a borda nítida.
+ 
+E uma janela com três imagens: a de ruído bem granulada; a de 3 x 3 mais
+lisa e com a borda ainda marcada; a de 15 x 15 bem lisa, mas com a borda
+virando um degradê.
+ 
+------------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+Teste a janela (7, 7) no lugar da (15, 15). Ela fica no meio do caminho?
+Se você tivesse que limpar a foto de um texto (letras pretas no papel
+branco), escolheria uma janela pequena ou grande? Por quê?

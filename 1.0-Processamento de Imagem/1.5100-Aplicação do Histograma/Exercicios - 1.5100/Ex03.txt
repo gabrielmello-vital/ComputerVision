@@ -1,0 +1,110 @@
+########################################################################
+# EXERCÍCIO 3 — Gray World: a média da cena é cinza
+########################################################################
+ 
+OBJETIVO
+--------
+Corrigir a foto supondo que, misturando todas as cores da cena, o
+resultado deveria ser cinza.
+ 
+O QUE VOCÊ PRECISA LEMBRAR
+--------------------------
+1. Suposição do Gray World: numa foto comum, a MÉDIA de cada canal
+   deveria ser parecida. Se uma média está mais alta que as outras,
+   é porque a luz "pintou" a foto.
+ 
+2. imagem.mean()            -> um número: a média de TUDO (média geral)
+   imagem.mean(axis=(0, 1)) -> três números: a média de R, de G e de B
+ 
+3. Fator de cada canal = média geral / média do canal.
+       fator maior que 1 -> o canal estava "faltando" e vai subir
+       fator menor que 1 -> o canal estava "sobrando" e vai descer
+   Multiplicando cada canal pelo seu fator, as 3 médias ficam iguais.
+ 
+O QUE O PROGRAMA FAZ
+--------------------
+É a mesma cena dos exercícios anteriores. Você calcula as médias e os
+fatores, o programa aplica a correção e confere se as 3 médias ficaram
+iguais e se a parede voltou a ser cinza.
+ 
+Complete os 2 TODOs e rode o programa a partir da pasta ComputerVision.
+ 
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+ 
+import numpy as np
+import matplotlib.pyplot as plt
+ 
+# Mesma cena dos exercícios anteriores
+Cena = np.full((120, 160, 3), 150.0)          # parede cinza
+Cena[10:50, 10:60]    = [255, 255, 255]       # folha de papel branca
+Cena[70:110, 10:50]   = [200,  40,  40]       # objeto vermelho
+Cena[70:110, 60:100]  = [ 40, 180,  60]       # objeto verde
+Cena[70:110, 110:150] = [ 40,  60, 200]       # objeto azul
+ 
+Luz = np.array([1.0, 0.85, 0.6])              # luz amarelada
+imgFoto = (Cena * Luz).astype(np.uint8)
+ 
+MediaGeral = imgFoto.mean()                   # um número: média de tudo
+ 
+# TODO 1: calcule a média de CADA canal (três números)
+MediaCanais = None
+ 
+# TODO 2: calcule o fator de cada canal (média geral / média do canal)
+Fatores = None
+ 
+if MediaCanais is None or Fatores is None:
+    print("Falta fazer algum TODO")
+    exit()
+ 
+# Aplicando a correção (não precisa mexer daqui para baixo)
+imgBalanceada = (imgFoto * Fatores).clip(0, 255).astype(np.uint8)
+ 
+# Conferência automática
+MediasDepois = imgBalanceada.mean(axis=(0, 1))
+print("Média geral                :", round(MediaGeral, 1))
+print("Médias dos canais (R, G, B):", np.round(MediaCanais, 1))
+print("Fatores                    :", np.round(Fatores, 2))
+print("Médias DEPOIS da correção  :", MediasDepois.round(1))
+print("Parede depois da correção  :", imgBalanceada[5, 100])
+ 
+if np.ptp(MediasDepois) < 1:
+    print("Correto! As 3 médias ficaram iguais: o vermelho desceu e o azul subiu.")
+elif np.size(MediaCanais) == 1:
+    print("A MediaCanais deu um número só. Faltou o axis=(0, 1)?")
+else:
+    print("Ainda não. Confira a divisão do TODO 2 (média geral / média do canal).")
+ 
+# Mostrando o antes e o depois
+Grafico = plt.figure(figsize=(10, 4))
+Grafico.add_subplot(1, 2, 1)
+plt.imshow(imgFoto)
+plt.title("Foto amarelada")
+Grafico.add_subplot(1, 2, 2)
+plt.imshow(imgBalanceada)
+plt.title("Corrigida (Gray World)")
+plt.tight_layout()
+plt.show()
+ 
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+ 
+Média geral                : 120.1
+Médias dos canais (R, G, B): [146.8 124.4  89.1]
+Fatores                    : [0.82 0.97 1.35]
+Médias DEPOIS da correção  : [119.4 119.5 119.7]
+Parede depois da correção  : [122 122 121]
+Correto! As 3 médias ficaram iguais: o vermelho desceu e o azul subiu.
+ 
+E uma janela com duas imagens: a foto amarelada e a foto corrigida, com
+a parede cinza de novo.
+ 
+------------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+Troque a parede cinza (150.0) por uma parede VERDE: no lugar de
+np.full((120, 160, 3), 150.0), use np.full((120, 160, 3), [60.0, 160.0, 60.0]).
+Rode de novo. A parede continua verde depois da correção? O que o Gray
+World "achou" que era culpa da luz?

@@ -1,0 +1,83 @@
+########################################################################
+# EXERCÍCIO 1 — Somando sem estourar (cv.add x "+")
+########################################################################
+ 
+OBJETIVO
+--------
+Ver por que os programas de ruído usam o cv.add para somar o ruído à imagem,
+e não o "+" do NumPy.
+ 
+O QUE VOCÊ PRECISA LEMBRAR
+--------------------------
+1. Uma imagem comum é guardada em uint8: só cabem números inteiros de 0 a 255.
+ 
+2. Quando uma soma passa de 255:
+       com o "+" do NumPy, o número "dá a volta" (recomeça do 0):
+           200 + 100 = 300  ->  300 - 256 = 44     (quase preto!)
+       com o cv.add, o resultado TRAVA em 255:
+           200 + 100 = 300  ->  255                (branco)
+ 
+   É como um velocímetro antigo que vai até 255: o "+" passa do fim e
+   volta para o começo; o cv.add para no máximo.
+ 
+O QUE O PROGRAMA FAZ
+--------------------
+Ele cria duas matrizes pequenas (2x2), como se fossem uma imagem e um ruído,
+e soma as duas dos dois jeitos. O próprio programa confere o resultado.
+ 
+Complete os 2 TODOs e rode o programa a partir da pasta ComputerVision.
+ 
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+ 
+import cv2 as cv
+import numpy as np
+ 
+ImagemA = np.array([[200,  50],
+                    [240, 100]], dtype=np.uint8)
+ 
+RuidoB  = np.array([[100,  30],
+                    [ 30, 100]], dtype=np.uint8)
+ 
+# TODO 1: some ImagemA com RuidoB usando o "+" do NumPy
+SomaMais = None
+ 
+# TODO 2: some ImagemA com RuidoB usando o cv.add
+SomaCvAdd = None
+ 
+if SomaMais is None or SomaCvAdd is None:
+    print("Falta fazer algum TODO")
+    exit()
+ 
+# Conferência automática (não precisa mexer daqui para baixo)
+print("Soma com o + :")
+print(SomaMais)
+print("Soma com o cv.add:")
+print(SomaCvAdd)
+ 
+if SomaMais[0, 0] == 44 and SomaCvAdd[0, 0] == 255:
+    print("Correto! Com o +, 200 + 100 deu a volta e virou 44. Com o cv.add, travou em 255.")
+elif SomaMais[0, 0] == 255:
+    print("A soma com o + travou em 255. Será que você usou o cv.add nas duas?")
+else:
+    print("Ainda não. Confira as duas somas.")
+ 
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+ 
+Soma com o + :
+[[ 44  80]
+ [ 14 200]]
+Soma com o cv.add:
+[[255  80]
+ [255 200]]
+Correto! Com o +, 200 + 100 deu a volta e virou 44. Com o cv.add, travou em 255.
+ 
+------------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+Na posição [1, 0], 240 + 30 deu 14 com o "+". De onde veio esse 14?
+E se um pixel claro de uma foto "desse a volta" desse jeito, como ele
+apareceria na imagem com ruído?
