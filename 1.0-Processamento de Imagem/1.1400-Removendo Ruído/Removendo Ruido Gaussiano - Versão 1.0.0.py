@@ -4,51 +4,30 @@
 ########################################################################
 #
 import cv2 as cv
-import numpy as np
 import matplotlib.pyplot as plt
-from pathlib import Path
-import os
-
-# 
-########################################################################
-# Funções de Apoio
-########################################################################
-#
-def LimpaTerminal ():
-    if os.name == "nt":
-       _ = os.system( "cls" )
-    else:
-      _ = os.system( "clear ")
-    return ()
-
 # 
 ########################################################################
 # Definições Gerais
 ########################################################################
 #
-ImagemOriginal  = 'Caravela.jpg'
-ImagemRuido  = 'CaravelaRuidoGausiano.jpg'
-dirRaiz = Path.home()
-dirBase = "/home/asoares/Insync/alexandre.asoares@gmail.com/OneDrive/Atividades/LocalCV"
-dirImagem = "Imagens"  
-dirCaminhoOriginal = str(Path(dirRaiz, dirBase, dirImagem, ImagemOriginal))
-dirCaminhoRuido = str(Path(dirRaiz, dirBase, dirImagem, ImagemRuido))
-
+NomeImagem  = "Caravela.jpg"
+NomeRuido  = 'CaravelaRuidoGausiano.jpg'
+NomeOutput  = 'CaravelaRuidoGausiano.jpg'
+dirCaminhoImagem = "./Imagens/" + NomeImagem
+dirCaminhoRuido = "./1.0-Processamento de Imagem/1.1300-Inserindo Ruído/Output/" + NomeRuido
 # 
 ########################################################################
 # Lendo e Checando se a Imagem Foi Lida com Sucesso
 ########################################################################
 #
-ImagemOriginal = cv.imread ( dirCaminhoOriginal, cv.IMREAD_COLOR)
+ImagemOriginal= cv.imread ( dirCaminhoImagem, cv.IMREAD_COLOR)
 if ImagemOriginal is None:
-   LimpaTerminal ()
-   print( "Não Foi Localizada a Imagem : ", ImagemOriginal)
+   print( "Não Foi Localizada a Imagem : ", NomeImagem)
    exit ()
 
 ImagemRuido = cv.imread ( dirCaminhoRuido, cv.IMREAD_COLOR)
 if ImagemRuido is None:
-   LimpaTerminal ()
-   print( "Não Foi Localizada a Imagem : ", ImagemRuido)
+   print( "Não Foi Localizada a Imagem : ", NomeRuido)
    exit ()
 
 # 
@@ -56,7 +35,7 @@ if ImagemRuido is None:
 # Removendo o Ruído  
 ########################################################################
 #
-ImagemSemRuido = cv.GaussianBlur(ImagemRuido,(3,3),0)
+ImagemSemRuido = cv.fastNlMeansDenoisingColored (ImagemRuido,None,9,10,7,21)
 
 # 
 ########################################################################
@@ -72,8 +51,8 @@ imgSemRuido = cv.cvtColor(ImagemSemRuido, cv.COLOR_BGR2RGB)
 # Apresentação dos Resultados
 ########################################################################
 #
-Grafico = plt.figure( )
-  
+Grafico = plt.figure()
+
 Grafico.add_subplot(1,3,1)
 plt.imshow(imgCaravela )
 plt.title("Original")

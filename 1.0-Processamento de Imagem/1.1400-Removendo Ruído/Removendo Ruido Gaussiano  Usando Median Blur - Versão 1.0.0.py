@@ -1,25 +1,32 @@
+# REMOVENDO RUÍDO COM O FILTRO DE MEDIANA (cv.medianBlur)
+# Este programa lê a imagem com ruído (gerada por um dos exemplos anteriores, que
+# precisa ser rodado ANTES) e tenta remover esse ruído.
+#
+# Ideia: para cada pixel, o filtro olha uma janela de 3x3 (o pixel e seus 8 vizinhos),
+# coloca os 9 valores em ORDEM e escolhe o do MEIO (a mediana, o 5º de 9).
+# Exemplo com um pontinho de "sal" (255) no meio de pixels perto de 100:
+#   valores da janela:   100 102  98 101 255  99 103 100  97
+#   em ordem:             97  98  99 100 [100] 101 102 103 255
+#   mediana = 100  -> o pontinho branco SOME, e o pixel volta a um valor normal.
+# Com a MÉDIA (como no filtro gaussiano), o 255 entraria na conta:
+#   (100 + 102 + 98 + 101 + 255 + 99 + 103 + 100 + 97) / 9 = 117
+#   -> o pontinho não some, só vira uma manchinha mais apagada.
+#
+# Por isso a mediana é o filtro ideal para o ruído SAL E PIMENTA: os pontinhos são
+# valores "absurdos" (0 ou 255) e sempre vão parar na ponta da fila, nunca no meio.
+# Outra vantagem: a mediana sempre escolhe um valor que JÁ EXISTIA na janela, então
+# borra menos as bordas do que a média.
+#
+# O parâmetro: cv.medianBlur(imagem, 3)
+#   3 -> tamanho da janela (3x3). Precisa ser ímpar, para existir um valor do meio.
+#        Janela maior remove pontos maiores, mas apaga também detalhes finos.
 # 
 ########################################################################
 # Importação das Bibliotecas Necessárias
 ########################################################################
 #
 import cv2 as cv
-import numpy as np
-import os
 import matplotlib.pyplot as plt
-from pathlib import Path
-
-# 
-########################################################################
-# Funções de Apoio
-########################################################################
-#
-def LimpaTerminal ():
-    if os.name == "nt":
-       _ = os.system( "cls" )
-    else:
-      _ = os.system( "clear ")
-    return ()
 
 # 
 ########################################################################
@@ -27,36 +34,33 @@ def LimpaTerminal ():
 ########################################################################
 #
 NomeImagem  = "Caravela.jpg"
-NomeRuido  = 'CaravelaRuidoGausiano.jpg'
-dirRaiz = Path.home()
-dirBase = "/home/asoares/Insync/alexandre.asoares@gmail.com/OneDrive/Atividades/LocalCV"
-dirImagem = "Imagens"  
-dirCaminhoImagem = str(Path(dirRaiz, dirBase, dirImagem, NomeImagem))
-dirCaminhoRuido = str(Path(dirRaiz, dirBase, dirImagem, NomeRuido))
-
+ImagemRuido  = 'CaravelaRuidoGausiano.jpg'
+NomeOutput  = 'CaravelaRuidoGausiano.jpg'
+dirCaminhoOriginal = "./Imagens/" + NomeImagem
+dirCaminhoRuido = "./1.0-Processamento de Imagem/1.1300-Inserindo Ruído/Output/" + ImagemRuido
 # 
 ########################################################################
 # Lendo e Checando se a Imagem Foi Lida com Sucesso
 ########################################################################
 #
-ImagemOriginal= cv.imread ( dirCaminhoImagem, cv.IMREAD_COLOR)
+ImagemOriginal= cv.imread ( dirCaminhoOriginal, cv.IMREAD_COLOR)
 if ImagemOriginal is None:
-   LimpaTerminal ()
+
    print( "Não Foi Localizada a Imagem : ", NomeImagem)
    exit ()
 
 ImagemRuido = cv.imread ( dirCaminhoRuido, cv.IMREAD_COLOR)
 if ImagemRuido is None:
-   LimpaTerminal ()
-   print( "Não Foi Localizada a Imagem : ", NomeRuido)
+   print( "Não Foi Localizada a Imagem : ", ImagemRuido)
    exit ()
+
 
 # 
 ########################################################################
 # Removendo o Ruído  
 ########################################################################
 #
-ImagemSemRuido = cv.fastNlMeansDenoisingColored (ImagemRuido,None,9,10,7,21)
+ImagemSemRuido = cv.medianBlur(ImagemRuido,3)
 
 # 
 ########################################################################
@@ -72,7 +76,7 @@ imgSemRuido = cv.cvtColor(ImagemSemRuido, cv.COLOR_BGR2RGB)
 # Apresentação dos Resultados
 ########################################################################
 #
-Grafico = plt.figure()
+Grafico = plt.figure( )
 
 Grafico.add_subplot(1,3,1)
 plt.imshow(imgCaravela )
@@ -92,3 +96,4 @@ plt.show ()
 ########################################################################
 # FIM DO PROGRAMA
 ########################################################################
+

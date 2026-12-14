@@ -1,3 +1,23 @@
+#RUÍDO GAUSSIANO
+# Ruído é uma "sujeira" que aparece na imagem: pequenas variações aleatórias no valor
+# dos pixels, como o chuvisco de uma TV ou o granulado de uma foto tirada no escuro.
+# No ruído GAUSSIANO, os valores sorteados seguem a curva em forma de sino (curva de
+# Gauss): a maioria fica perto de um valor médio, e valores muito longe dele são raros.
+#
+# Como este programa faz:
+#   1) cria uma matriz do tamanho da imagem, cheia de zeros;
+#   2) o cv.randn sorteia um número para cada posição, com MÉDIA 128 e DESVIO 20
+#      (a maioria fica entre 108 e 148);
+#   3) multiplica tudo por 0.5, então o ruído passa a ter média 64 e desvio 10
+#      (quase sempre entre 44 e 84), e converte para uint8 (inteiros de 0 a 255);
+#   4) o cv.merge repete a mesma matriz nos 3 canais (B, G, R), então o ruído é CINZA;
+#   5) o cv.add soma o ruído à imagem, pixel a pixel.
+# Exemplo: um pixel que valia 100 recebe um ruído de, por exemplo, 70 e vira 170.
+# Como a média do ruído é 64, a imagem final também fica MAIS CLARA, além de granulada.
+#
+# Por que cv.add e não o "+" do NumPy?
+#   O cv.add TRAVA o resultado em 255: 230 + 70 = 300 vira 255 (branco).
+#   Com o "+", o uint8 "dá a volta": 230 + 70 = 300 vira 300 - 256 = 44 (quase preto!).
 # 
 ########################################################################
 # Importação das Bibliotecas Necessárias

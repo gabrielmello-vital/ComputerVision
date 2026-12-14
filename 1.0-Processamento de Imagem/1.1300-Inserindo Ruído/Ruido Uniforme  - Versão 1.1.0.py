@@ -1,3 +1,24 @@
+# RUÍDO UNIFORME
+# Ruído é uma "sujeira" na imagem: pequenas variações aleatórias no valor dos pixels.
+# No ruído UNIFORME, todos os valores de uma faixa têm a MESMA chance de ser sorteados,
+# como num dado: tirar 1 é tão provável quanto tirar 6.
+#
+# Como este programa faz:
+#   1) cria uma matriz do tamanho da imagem, cheia de zeros (float, aceita vírgula);
+#   2) o cv.randu sorteia um número para cada posição, entre 0 e 255, todos com a
+#      mesma chance;
+#   3) multiplica tudo por 0.5 (a faixa vira 0 a 127) e converte para uint8;
+#   4) o cv.merge repete a mesma matriz nos 3 canais (B, G, R), então o ruído é CINZA;
+#   5) o cv.add soma o ruído à imagem, pixel a pixel (travando em 255 no máximo).
+# Exemplo: um pixel que valia 100 pode receber qualquer valor de 0 a 127 e virar
+# qualquer coisa entre 100 e 227. Como a média do ruído é perto de 63, a imagem
+# também fica MAIS CLARA, além de granulada.
+#
+# Diferença para o ruído GAUSSIANO (o outro exemplo desta aula):
+#   - Gaussiano: a maioria dos valores fica PERTO da média (curva em forma de sino),
+#     e valores muito altos ou muito baixos são raros.
+#   - Uniforme: qualquer valor da faixa é igualmente provável, então os pixels
+#     variam MAIS uns dos outros, e o granulado fica mais forte.
 # 
 ########################################################################
 # Importação das Bibliotecas Necessárias
@@ -6,20 +27,6 @@
 import cv2 as cv
 import numpy as np
 import matplotlib.pyplot as plt
-import os
-from pathlib import Path
-
-# 
-########################################################################
-# Funções de Apoio
-########################################################################
-#
-def LimpaTerminal ():
-    if os.name == "nt":
-       _ = os.system( "cls" )
-    else:
-      _ = os.system( "clear ")
-    return ()
 
 # 
 ########################################################################
@@ -27,12 +34,9 @@ def LimpaTerminal ():
 ########################################################################
 #
 NomeImagem  = "Caravela.jpg"
-NomeOutput  = 'CaravelaRuidoUniforme.jpg'
-dirRaiz = Path.home()
-dirBase = "/home/asoares/Insync/alexandre.asoares@gmail.com/OneDrive/Atividades/LocalCV"
-dirImagem = "Imagens"  
-dirCaminhoImagem = str(Path(dirRaiz, dirBase, dirImagem, NomeImagem))
-dirCaminhoOutput = str(Path(dirRaiz, dirBase, dirImagem, NomeOutput))
+NomeOutput  = 'CaravelaRuidoGausiano.jpg'
+dirCaminhoImagem = "./Imagens/" + NomeImagem
+dirCaminhoOutput = "./1.0-Processamento de Imagem/1.1300-Inserindo Ruído/Output/"+ NomeOutput
 EscalaPercentual = 0.80
 
 # 
@@ -48,7 +52,6 @@ imgBase = cv.imread ( dirCaminhoImagem, cv.IMREAD_COLOR)
 ########################################################################
 #
 if imgBase is None:
-   LimpaTerminal ()
    print( "Não Foi Localizada a Imagem : ", NomeImagem)
    exit ()
 
@@ -92,7 +95,7 @@ RuidoCanais  = RuidoUniforme.shape[2]
 # Checando se as Imagens São do Mesmo Tamanho
 ########################################################################
 #
-LimpaTerminal ()
+
 print ( "########################################################################")
 print ( "# Avaliando as Condições para o Merge")
 print ( "########################################################################")
@@ -149,7 +152,6 @@ plt.title("Imagens \n Combinadas")
 
 plt.tight_layout()
 plt.show ()
-
 
 ########################################################################
 # FIM DO PROGRAMA

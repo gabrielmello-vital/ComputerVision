@@ -1,3 +1,22 @@
+# RUÍDO SAL E PIMENTA
+# É um ruído feito de PONTINHOS isolados: alguns pixels viram branco puro ("sal") e,
+# no ruído completo, outros viram preto puro ("pimenta"). Aparece, por exemplo, quando
+# um sensor de câmera tem pixels com defeito ou quando a imagem é transmitida com erros.
+# Diferente do ruído gaussiano, ele não mexe um pouquinho em todos os pixels: ele
+# estraga POUCOS pixels, mas estraga por completo.
+#
+# Como este programa faz:
+#   1) cria uma matriz do tamanho da imagem, cheia de zeros (uint8, de 0 a 255);
+#   2) o cv.randu sorteia um número para cada posição, entre 0 e 254, todos com a
+#      MESMA chance (distribuição uniforme, como um dado de 255 lados);
+#   3) o cv.merge repete a mesma matriz nos 3 canais (B, G, R);
+#   4) o cv.threshold separa em só 2 valores: o que for MAIOR que 245 vira 255 (branco)
+#      e o resto vira 0 (preto). Só os números de 246 a 254 passam, ou seja, 9 de 255
+#      possíveis: cerca de 3,5% dos pixels viram branco;
+#   5) o cv.add soma o ruído à imagem. Onde o ruído é 0, o pixel não muda.
+#      Onde é 255, a soma passa de 255 e o cv.add trava em 255: o pixel vira BRANCO.
+# Exemplo: um pixel que valia 90 + ruído 0 = 90 (igual);  90 + ruído 255 = 255 (sal).
+# Para ter MAIS pontinhos, basta diminuir o 245 (com 230, por exemplo, ficam uns 10%).
 # 
 ########################################################################
 # Importação das Bibliotecas Necessárias
@@ -6,34 +25,20 @@
 import cv2 as cv
 import numpy as np
 import matplotlib.pyplot as plt
-import os
-from pathlib import Path
-
-# 
-########################################################################
-# Funções de Apoio
-########################################################################
-#
-def LimpaTerminal ():
-    if os.name == "nt":
-       _ = os.system( "cls" )
-    else:
-      _ = os.system( "clear ")
-    return ()
 
 # 
 ########################################################################
 # Definições Gerais
 ########################################################################
 #
+
+
 NomeImagem  = "Caravela.jpg"
-NomeOutput  = 'CaravelaRuidoSalPimenta.jpg'
-dirRaiz = Path.home()
-dirBase = "/home/asoares/Insync/alexandre.asoares@gmail.com/OneDrive/Atividades/LocalCV"
-dirImagem = "Imagens"  
-dirCaminhoImagem = str(Path(dirRaiz, dirBase, dirImagem, NomeImagem))
-dirCaminhoOutput = str(Path(dirRaiz, dirBase, dirImagem, NomeOutput))
+NomeOutput  = 'CaravelaRuidoGausiano.jpg'
+dirCaminhoImagem = "./Imagens/" + NomeImagem
+dirCaminhoOutput = "./1.0-Processamento de Imagem/1.1300-Inserindo Ruído/Output/"+ NomeOutput
 EscalaPercentual = 0.80
+
 
 # 
 ########################################################################
@@ -48,7 +53,6 @@ imgBase = cv.imread ( dirCaminhoImagem, cv.IMREAD_COLOR)
 ########################################################################
 #
 if imgBase is None:
-   LimpaTerminal ()
    print( "Não Foi Localizada a Imagem : ", NomeImagem)
    exit ()
 
@@ -92,7 +96,6 @@ RuidoCanais  = RuidoSalPimenta.shape[2]
 # Checando se as Imagens São do Mesmo Tamanho
 ########################################################################
 #
-LimpaTerminal ()
 print ( "########################################################################")
 print ( "# Avaliando as Condições para o Merge")
 print ( "########################################################################")
