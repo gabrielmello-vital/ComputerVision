@@ -1,0 +1,113 @@
+########################################################################
+# EXERCÍCIO 2 — No SQDIFF, o melhor é o MENOR
+########################################################################
+
+ANTES DE COMEÇAR
+----------------
+- Crie sua própria pasta e siga os mesmos procedimentos descritos no Aviso.txt,
+  ou crie uma pasta dentro deste módulo e faça ali os seus arquivos.
+- Prepare o ambiente como explicado no Tutorial/COMO_RODAR.txt.
+- Rode os programas sempre a partir da pasta ComputerVision (por causa do caminho ./Imagens/).
+
+O QUE VOCÊ PRECISA LEMBRAR DA AULA
+(programa "Detecção de Padrão Fixo em Imagem")
+----------------------------------
+1. Existem 6 jeitos de dar nota no cv.matchTemplate. Eles se dividem em dois grupos:
+
+       SEMELHANÇA (melhor = MAIOR valor = ponto mais claro do mapa):
+           TM_CCOEFF, TM_CCOEFF_NORMED, TM_CCORR, TM_CCORR_NORMED
+
+       DIFERENÇA (melhor = MENOR valor = ponto mais escuro do mapa):
+           TM_SQDIFF, TM_SQDIFF_NORMED
+
+2. O TM_SQDIFF soma as diferenças entre os pixels, ao quadrado. Se o pedaço
+   da foto for idêntico ao logo, a diferença é 0.
+
+3. O cv.minMaxLoc devolve as duas posições, e você escolhe qual usar:
+
+       min_val, max_val, min_loc, max_loc = cv.minMaxLoc(imgResultado)
+
+OBJETIVO
+--------
+Encontrar o logo da Ford na foto do carro, igual à aula, mas usando o método
+cv.TM_SQDIFF.
+O próprio programa confere a posição.
+Complete os 2 TODOs.
+
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+
+import cv2 as cv
+
+imgBase = cv.imread("./Imagens/CarroFord.jpg")
+imgTemplate = cv.imread("./Imagens/LogoFord.jpg", cv.IMREAD_GRAYSCALE)
+if imgBase is None or imgTemplate is None:
+    print("Não foi possível ler as imagens. Você está na pasta ComputerVision?")
+    exit()
+
+imgCinza = cv.cvtColor(imgBase, cv.COLOR_BGR2GRAY)
+Altura, Largura = imgTemplate.shape
+
+# TODO 1: faça a busca do imgTemplate dentro da imgCinza com o
+#         cv.matchTemplate, usando o método cv.TM_SQDIFF
+imgResultado = None
+
+if imgResultado is None:
+    print("Falta completar o TODO 1.")
+    exit()
+
+min_val, max_val, min_loc, max_loc = cv.minMaxLoc(imgResultado)
+
+# TODO 2: guarde em Posicao a posição do MELHOR lugar
+#         (lembre: no SQDIFF a nota é a diferença)
+Posicao = None
+
+# Conferência automática (não precisa mexer daqui para baixo)
+if Posicao is None:
+    print("Falta completar o TODO 2.")
+    exit()
+
+print("Menor diferença:", min_val, "na posição", min_loc)
+print("Maior diferença:", max_val, "na posição", max_loc)
+print("Posição escolhida (x, y):", Posicao)
+
+if imgResultado.max() <= 1:
+    print("\nAinda não. As notas estão entre 0 e 1: no TODO 1 use o cv.TM_SQDIFF,",
+          "não o NORMED nem outro método.")
+elif Posicao == (150, 192):
+    print("\nCorreto! O logo está na posição (150, 192).")
+elif Posicao == max_loc:
+    print("\nAinda não. Você pegou a MAIOR diferença, que é o lugar MENOS parecido",
+          "com o logo.")
+else:
+    print("\nAinda não. Confira os TODOs.")
+
+x, y = Posicao
+cv.rectangle(imgBase, (x, y), (x + Largura, y + Altura), (0, 0, 255), 2)
+cv.imshow("Logo Encontrado", imgBase)
+cv.waitKey(0)
+cv.destroyAllWindows()
+
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+
+Menor diferença: 19912.0 na posição (150, 192)
+Maior diferença: 83899728.0 na posição (48, 352)
+Posição escolhida (x, y): (150, 192)
+
+Correto! O logo está na posição (150, 192).
+
+E uma janela com o carro e um retângulo vermelho em volta do logo.
+
+Dica: a menor diferença não dá exatamente 0 porque o logo foi salvo em JPG,
+que muda um pouquinho os pixels. Mesmo assim, ela é milhares de vezes menor
+que a maior.
+
+------------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+Troque o método para cv.TM_CCORR e use o max_loc. Onde o retângulo aparece?
+O TM_CCORR multiplica os pixels da foto pelos do logo: por que isso faz ele
+preferir uma região bem clara da foto, mesmo que ela não se pareça com o logo?
