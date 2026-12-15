@@ -52,7 +52,7 @@ NomeImagem  = "CarroFord.jpg"
 NomeTemplate = "LogoFord.jpg"
 dirCaminhoImagem = "./Imagens/" + NomeImagem
 dirCaminhoTemplate = "./Imagens/" + NomeTemplate
-dirCaminhoOutput = "./1.0-Processamento de Imagem/0200.0-Detecção de Padrão Fixo em Imagem/Output/Resultado.png"
+dirCaminhoOutput = "./1.0-Processamento de Imagem/1.2000-Detecção de Padrão Fixo em Imagem/Output/Resultado.png"
 
 ########################################################################
 # Lendo e Checando se a Imagem Foi Lida com Sucesso a Imagem

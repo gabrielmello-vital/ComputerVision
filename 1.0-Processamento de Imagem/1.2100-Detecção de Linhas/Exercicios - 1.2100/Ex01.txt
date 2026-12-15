@@ -1,0 +1,113 @@
+########################################################################
+# EXERCÍCIO 1 — Os limites do Canny
+########################################################################
+ 
+OBJETIVO
+--------
+Ver como os dois limites do cv.Canny decidem o que é borda e o que não é.
+ 
+O QUE VOCÊ PRECISA LEMBRAR
+--------------------------
+1. Uma BORDA é um lugar onde o brilho muda de repente entre pixels vizinhos
+   (de escuro para claro, ou o contrário). Quanto maior a diferença, mais
+   "forte" é a borda.
+ 
+2. cv.Canny(imagem, LimiteBaixo, LimiteAlto) devolve uma imagem só com dois
+   valores: 255 (branco) onde achou borda e 0 (preto) no resto.
+       mudança MAIOR que o LimiteAlto  -> é borda, com certeza
+       mudança MENOR que o LimiteBaixo -> não é borda
+       mudança entre os dois           -> só é borda se encostar numa
+                                          borda "com certeza"
+ 
+3. Limites ALTOS: só as bordas bem marcadas aparecem (menos sujeira).
+   Limites BAIXOS: até bordas fraquinhas aparecem (mais sujeira também).
+ 
+4. Para contar quantos pixels são borda: (imagem == 255).sum()
+ 
+O QUE O PROGRAMA FAZ
+--------------------
+Ele cria uma imagem de fundo cinza-escuro (valor 30) com dois retângulos:
+    à esquerda, um retângulo BRANCO (255): borda bem forte;
+    à direita, um retângulo quase igual ao fundo (42): borda bem fraca,
+    só 12 tons de diferença.
+Você aplica o Canny com limites altos (50 e 150) e com limites baixos
+(10 e 30), e o programa conta quantos pixels de borda apareceram em
+volta de cada retângulo.
+ 
+Complete os 2 TODOs e rode o programa a partir da pasta ComputerVision.
+ 
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+ 
+import cv2 as cv
+import numpy as np
+import matplotlib.pyplot as plt
+ 
+# Fundo cinza-escuro (30) com um retângulo forte e um fraco
+imgBase = np.full((150, 300), 30, dtype=np.uint8)
+cv.rectangle(imgBase, (30, 40), (120, 110), 255, -1)     # forte: 255 no fundo 30
+cv.rectangle(imgBase, (180, 40), (270, 110), 42, -1)     # fraco: 42 no fundo 30
+ 
+imgSemRuido = cv.GaussianBlur(imgBase, (5, 5), 0)
+ 
+# TODO 1: aplique o Canny na imgSemRuido com LimiteBaixo 50 e LimiteAlto 150
+BordasAltas = None
+ 
+# TODO 2: aplique o Canny na imgSemRuido com LimiteBaixo 10 e LimiteAlto 30
+BordasBaixas = None
+ 
+if BordasAltas is None or BordasBaixas is None:
+    print("Falta fazer algum TODO")
+    exit()
+ 
+# Conferência automática (não precisa mexer daqui para baixo)
+# A metade esquerda (colunas 0 a 149) tem o retângulo forte; a direita, o fraco
+FortesAltas = (BordasAltas[:, :150] == 255).sum()
+FracasAltas = (BordasAltas[:, 150:] == 255).sum()
+FortesBaixas = (BordasBaixas[:, :150] == 255).sum()
+FracasBaixas = (BordasBaixas[:, 150:] == 255).sum()
+print("Limites 50 e 150 -> forte:", FortesAltas, "  fraco:", FracasAltas)
+print("Limites 10 e 30  -> forte:", FortesBaixas, "  fraco:", FracasBaixas)
+ 
+if FortesAltas > 0 and FracasAltas == 0 and FracasBaixas > 0:
+    print("Correto! Com limites altos, só a borda forte apareceu.")
+    print("Com limites baixos, até a borda fraca (12 tons de diferença) virou borda.")
+elif FracasAltas > 0:
+    print("Com os limites altos, a borda fraca apareceu. Confira os números do TODO 1.")
+else:
+    print("Ainda não. Confira os números do TODO 2 (10 e 30).")
+ 
+# Mostrando os resultados
+Grafico = plt.figure(figsize=(12, 3.5))
+Grafico.add_subplot(1, 3, 1)
+plt.imshow(imgBase, cmap = "gray", vmin = 0, vmax = 255)
+plt.title("Imagem")
+Grafico.add_subplot(1, 3, 2)
+plt.imshow(BordasAltas, cmap = "gray")
+plt.title("Canny 50 e 150")
+Grafico.add_subplot(1, 3, 3)
+plt.imshow(BordasBaixas, cmap = "gray")
+plt.title("Canny 10 e 30")
+plt.tight_layout()
+plt.show()
+ 
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+ 
+Limites 50 e 150 -> forte: 320   fraco: 0
+Limites 10 e 30  -> forte: 320   fraco: 320
+Correto! Com limites altos, só a borda forte apareceu.
+Com limites baixos, até a borda fraca (12 tons de diferença) virou borda.
+ 
+E uma janela com três imagens: os dois retângulos (o da direita quase
+invisível); o Canny 50 e 150 com só o contorno do retângulo da esquerda;
+e o Canny 10 e 30 com o contorno dos dois.
+ 
+------------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+Se limites baixos acham mais bordas, por que não usar sempre limites bem
+baixos? Pense numa foto de verdade de um estacionamento: o que mais, além
+das linhas pintadas, viraria borda com limites 10 e 30?

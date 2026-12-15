@@ -1,0 +1,125 @@
+########################################################################
+# EXERCÍCIO 2 — Quais linhas o Hough encontra?
+########################################################################
+ 
+OBJETIVO
+--------
+Usar o cv.HoughLinesP para achar retas e ver como o MinLineLength e o
+MaxLineGap decidem quais linhas são aceitas.
+ 
+O QUE VOCÊ PRECISA LEMBRAR
+--------------------------
+1. O cv.HoughLinesP recebe uma imagem de BORDAS (preto e branco, como a
+   que sai do Canny) e procura retas formadas pelos pixels brancos.
+   Cada pixel branco "vota" nas retas que passam por ele; as retas com
+   votos suficientes viram linhas.
+ 
+2. Os parâmetros que vamos usar:
+       rho = 1, theta = np.pi / 180   -> a "precisão" da busca (1 pixel, 1 grau)
+       threshold = 15      -> mínimo de votos para aceitar uma reta
+       minLineLength = 50  -> linhas MENORES que 50 pixels são ignoradas
+       maxLineGap = 20     -> buracos de até 20 pixels são "pulados", e os
+                              dois pedaços viram uma linha só
+ 
+3. O resultado tem uma linha para cada reta encontrada, com 4 números:
+   x1, y1, x2, y2 (ponto inicial e ponto final). Use len(Linhas) para contar.
+   Se nada for encontrado, ele devolve None.
+ 
+O QUE O PROGRAMA FAZ
+--------------------
+Ele desenha numa imagem preta 4 linhas brancas, de 1 pixel de espessura
+(como se já tivessem passado pelo Canny):
+    A: horizontal longa (260 pixels)
+    B: vertical média (140 pixels)
+    C: horizontal curta (30 pixels)
+    D: horizontal TRACEJADA: dois pedaços com um buraco de 15 pixels no meio
+Você procura as linhas com o Hough e conta quantas ele achou. O programa
+confere e desenha em vermelho as linhas encontradas.
+ 
+Complete os 2 TODOs e rode o programa a partir da pasta ComputerVision.
+ 
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+ 
+import cv2 as cv
+import numpy as np
+import matplotlib.pyplot as plt
+ 
+# Imagem de bordas: fundo preto com 4 linhas brancas
+imgBordas = np.zeros((250, 300), dtype=np.uint8)
+cv.line(imgBordas, (20, 30),   (280, 30),  255, 1)    # A: longa
+cv.line(imgBordas, (60, 60),   (60, 200),  255, 1)    # B: vertical
+cv.line(imgBordas, (150, 150), (180, 150), 255, 1)    # C: curta
+cv.line(imgBordas, (100, 230), (170, 230), 255, 1)    # D: primeiro pedaço
+cv.line(imgBordas, (185, 230), (280, 230), 255, 1)    # D: segundo pedaço (buraco de 15)
+ 
+# TODO 1: procure as linhas com o cv.HoughLinesP, usando
+#         rho = 1, theta = np.pi / 180, threshold = 15,
+#         minLineLength = 50 e maxLineGap = 20
+Linhas = None
+ 
+if Linhas is None:
+    print("Falta fazer o TODO 1 (ou nenhuma linha foi encontrada)")
+    exit()
+ 
+# TODO 2: conte quantas linhas foram encontradas
+Quantidade = None
+ 
+if Quantidade is None:
+    print("Falta fazer o TODO 2")
+    exit()
+ 
+# Conferência automática (não precisa mexer daqui para baixo)
+print("Linhas encontradas:", Quantidade)
+for x1, y1, x2, y2 in Linhas.reshape(-1, 4):
+    print("   de (", x1, ",", y1, ") até (", x2, ",", y2, ")")
+ 
+if Quantidade == 3:
+    print("Correto! A linha curta (30 pixels) ficou de fora,")
+    print("e os dois pedaços da tracejada viraram uma linha só.")
+elif Quantidade == 4:
+    print("Apareceram 4 linhas. Confira o minLineLength (50) e o maxLineGap (20).")
+else:
+    print("Ainda não. Confira os parâmetros do TODO 1.")
+ 
+# Desenhando as linhas encontradas em vermelho por cima das bordas
+# (a imagem foi convertida para RGB, então (255, 0, 0) aqui é VERMELHO)
+imgResultado = cv.cvtColor(imgBordas, cv.COLOR_GRAY2RGB)
+for x1, y1, x2, y2 in Linhas.reshape(-1, 4):
+    cv.line(imgResultado, (int(x1), int(y1)), (int(x2), int(y2)), (255, 0, 0), 3)
+ 
+Grafico = plt.figure(figsize=(10, 4))
+Grafico.add_subplot(1, 2, 1)
+plt.imshow(imgBordas, cmap = "gray")
+plt.title("Bordas (entrada do Hough)")
+Grafico.add_subplot(1, 2, 2)
+plt.imshow(imgResultado)
+plt.title("Linhas encontradas")
+plt.tight_layout()
+plt.show()
+ 
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+ 
+Linhas encontradas: 3
+   de ( 100 , 230 ) até ( 280 , 230 )
+   de ( 20 , 30 ) até ( 280 , 30 )
+   de ( 60 , 200 ) até ( 60 , 60 )
+Correto! A linha curta (30 pixels) ficou de fora,
+e os dois pedaços da tracejada viraram uma linha só.
+ 
+E uma janela com duas imagens: as 4 linhas brancas; e as mesmas linhas
+com 3 delas pintadas de vermelho (a curta continua branca, sem pintura).
+ 
+------------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+1. Troque o minLineLength para 20 e rode de novo. Quantas linhas aparecem
+   agora? Qual linha entrou?
+2. Volte o minLineLength para 50 e troque o maxLineGap para 5. O que
+   aconteceu com a linha tracejada?
+3. Numa foto de estacionamento, as faixas pintadas costumam estar gastas,
+   com pedaços faltando. Qual dos dois parâmetros ajuda a juntar esses pedaços?
+ 
