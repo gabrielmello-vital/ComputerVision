@@ -1,0 +1,115 @@
+########################################################################
+# EXERCÍCIO 1 — Onde foi parar o pedaço recortado?
+########################################################################
+
+ANTES DE COMEÇAR
+----------------
+- Crie sua própria pasta e siga os mesmos procedimentos descritos no Aviso.txt,
+  ou crie uma pasta dentro deste módulo e faça ali os seus arquivos.
+- Prepare o ambiente como explicado no Tutorial/COMO_RODAR.txt.
+- Rode os programas sempre a partir da pasta ComputerVision (por causa do caminho ./Imagens/).
+
+O QUE VOCÊ PRECISA LEMBRAR DA AULA
+(programa "Detecção de Padrão Fixo em Imagem")
+----------------------------------
+1. O cv.matchTemplate "arrasta" o template pela imagem, como um carimbo, e dá
+   uma nota para cada posição. O resultado é um MAPA DE NOTAS:
+
+       imgResultado = cv.matchTemplate(imagem, template, cv.TM_CCOEFF_NORMED)
+
+   As duas imagens precisam ter o mesmo número de canais (aqui, as duas cinza).
+
+2. Com o TM_CCOEFF_NORMED a nota vai de -1 a 1, e 1 quer dizer "igual".
+   O mapa é menor que a imagem, porque o carimbo não pode passar da borda:
+
+       linhas do mapa  = altura da imagem  - altura do template  + 1
+       colunas do mapa = largura da imagem - largura do template + 1
+
+3. O cv.minMaxLoc acha o menor e o maior valor do mapa, e onde eles estão:
+
+       min_val, max_val, min_loc, max_loc = cv.minMaxLoc(imgResultado)
+
+   As posições vêm em (x, y) = (coluna, linha). Com o TM_CCOEFF_NORMED o
+   melhor lugar é o max_loc (a nota mais alta).
+
+OBJETIVO
+--------
+O programa cria uma "foto" de chuvisco (pixels de cinza aleatórios) e recorta
+dela um pedaço de 40 x 60. Use o template matching para descobrir de onde o
+pedaço foi recortado.
+O próprio programa confere a posição.
+Complete os 2 TODOs.
+
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+
+import cv2 as cv
+import numpy as np
+
+# Uma "foto" de 300 x 400 pixels com chuvisco (valores de cinza aleatórios).
+# O número 2026 faz o chuvisco sair sempre igual, em qualquer computador.
+Gerador = np.random.default_rng(2026)
+imgBase = Gerador.integers(0, 256, (300, 400), dtype=np.uint8)
+
+# Recorta um pedaço de 40 linhas x 60 colunas de um lugar sorteado.
+yRecorte = int(Gerador.integers(0, 260))
+xRecorte = int(Gerador.integers(0, 340))
+imgTemplate = imgBase[yRecorte:yRecorte + 40, xRecorte:xRecorte + 60].copy()
+
+# TODO 1: faça a busca do imgTemplate dentro da imgBase com o
+#         cv.matchTemplate, usando o método cv.TM_CCOEFF_NORMED
+imgResultado = None
+
+# TODO 2: use o cv.minMaxLoc no imgResultado e guarde em Posicao
+#         a posição (x, y) da MELHOR nota
+Posicao = None
+
+# Conferência automática (não precisa mexer daqui para baixo)
+if imgResultado is None or Posicao is None:
+    print("Falta completar os TODOs.")
+    exit()
+
+print("Tamanho da foto    :", imgBase.shape)
+print("Tamanho do template:", imgTemplate.shape)
+print("Tamanho do mapa    :", imgResultado.shape)
+print("Posição encontrada (x, y):", tuple(Posicao))
+
+if tuple(Posicao) == (xRecorte, yRecorte):
+    print("\nCorreto! O pedaço foi recortado da posição", (xRecorte, yRecorte))
+elif tuple(Posicao) == (yRecorte, xRecorte):
+    print("\nQuase! Os números estão certos, mas na ordem trocada.")
+else:
+    print("\nAinda não. Confira o método do TODO 1 e se você pegou o",
+          "MAIOR ou o MENOR valor no TODO 2.")
+
+imgCor = cv.cvtColor(imgBase, cv.COLOR_GRAY2BGR)
+x, y = Posicao
+cv.rectangle(imgCor, (x, y), (x + 60, y + 40), (0, 0, 255), 2)
+cv.imshow("Template", imgTemplate)
+cv.imshow("Onde o template foi encontrado", imgCor)
+cv.waitKey(0)
+cv.destroyAllWindows()
+
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+
+Tamanho da foto    : (300, 400)
+Tamanho do template: (40, 60)
+Tamanho do mapa    : (261, 341)
+Posição encontrada (x, y): (18, 236)
+
+Correto! O pedaço foi recortado da posição (18, 236)
+
+E uma janela com o chuvisco e um retângulo vermelho em volta do pedaço.
+
+Dica: o mapa tem 261 linhas porque 300 - 40 + 1 = 261, e 341 colunas
+porque 400 - 60 + 1 = 341.
+
+------------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+Imprima o max_val. Por que ele dá (quase) exatamente 1?
+Agora imprima o segundo maior valor do mapa com np.sort(imgResultado, axis=None)[-2].
+Por que ele é tão menor, se o chuvisco é parecido em todo lugar?
