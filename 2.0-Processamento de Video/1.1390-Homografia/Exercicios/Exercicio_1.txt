@@ -1,0 +1,139 @@
+########################################################################
+# EXERCÍCIO 1 — Entortando o vídeo
+########################################################################
+
+ANTES DE COMEÇAR
+----------------
+- Prepare o ambiente como explicado no Tutorial/COMO_RODAR.txt.
+- Copie o código inicial para um arquivo .py seu.
+- Rode o programa sempre a partir da pasta ComputerVision.
+- Aqui os 4 cantos do outdoor já vêm prontos, então não precisa clicar.
+- Para sair, clique na janela do vídeo e aperte a tecla q.
+
+O QUE VOCÊ PRECISA LEMBRAR DA AULA
+(programa "Homografia de Video")
+----------------------------------
+1. A homografia "entorta" uma imagem plana, para ela caber em outra posição.
+   É como puxar um pano pelos 4 cantos: o resto acompanha.
+
+2. São dois passos:
+
+   a) Calcular a "receita", que é uma matriz 3 x 3. Ela diz de onde cada
+      canto sai e para onde ele vai:
+
+       Matriz = cv.getPerspectiveTransform(cantos iniciais, cantos finais)
+
+   b) Usar a receita em cada frame:
+
+       cv.warpPerspective(imagem, Matriz, (largura, altura))
+
+   Essa largura e essa altura são o tamanho da imagem de SAÍDA.
+
+3. A receita é calculada uma vez só, porque o outdoor não se mexe.
+   Já o warpPerspective é usado em todos os frames.
+
+OBJETIVO
+--------
+Entorte o vídeo do Chaplin para ele ficar na posição do outdoor. A imagem de
+saída precisa ter o mesmo tamanho da foto do outdoor.
+Neste exercício, o fundo ainda fica preto.
+O próprio programa confere os 4 cantos.
+Complete os 2 TODOs.
+
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+
+import cv2 as cv
+import numpy as np
+
+imgOutDoor = cv.imread("./Imagens/OutDoor.jpg")
+if imgOutDoor is None:
+    print("Imagem Não Encontrada : ./Imagens/OutDoor.jpg")
+    exit()
+CaminhoVideo = "./Videos/Chaplin.mp4"
+Video = cv.VideoCapture(CaminhoVideo)
+if Video.isOpened() == False:
+    print("Vídeo Não Encontrado :", CaminhoVideo)
+    exit()
+
+LarguraVideo = int(Video.get(cv.CAP_PROP_FRAME_WIDTH))
+AlturaVideo  = int(Video.get(cv.CAP_PROP_FRAME_HEIGHT))
+AlturaOutDoor, LarguraOutDoor = imgOutDoor.shape[:2]
+
+# Os 4 cantos, sempre na ordem: superior-esquerda, superior-direita,
+# inferior-direita e inferior-esquerda. Cada canto é (coluna, linha).
+ptsInicial = np.float32([[0, 0], [LarguraVideo, 0],
+                         [LarguraVideo, AlturaVideo], [0, AlturaVideo]])
+ptsFinal   = np.float32([[188, 133], [388, 41], [392, 276], [189, 338]])
+
+# TODO 1: calcule a matriz que leva os ptsInicial até os ptsFinal
+Matriz = None
+
+def Entorta(VideoFrame):
+    # TODO 2: entorte o VideoFrame usando a Matriz. O tamanho de saída é
+    #         LarguraOutDoor e AlturaOutDoor
+    Torto = None
+    return Torto
+
+# Conferência automática (não precisa mexer daqui para baixo)
+if Matriz is None:
+    print("Falta completar o TODO 1.")
+    exit()
+
+# Usa a sua Matriz para ver onde cada canto do vídeo foi parar
+ptsChegada = cv.perspectiveTransform(ptsInicial.reshape(-1, 1, 2), Matriz).reshape(-1, 2)
+for Saida, Chegada in zip(ptsInicial, ptsChegada):
+    print("Canto", tuple(int(v) for v in Saida), "->",
+          tuple(int(round(float(v))) for v in Chegada))
+
+if np.abs(ptsChegada - ptsFinal).max() > 0.5:
+    print("\nAinda não. No TODO 1, primeiro vai de onde sai e depois para onde vai.")
+    exit()
+
+Status, VideoFrame = Video.read()
+Torto = Entorta(VideoFrame)
+if Torto is None:
+    print("\nO TODO 1 está certo! Falta completar o TODO 2.")
+    exit()
+
+print("Tamanho da saída (linhas, colunas):", Torto.shape[:2])
+if Torto.shape[:2] == (LarguraOutDoor, AlturaOutDoor):
+    print("\nQuase! No warpPerspective a ordem é (largura, altura).")
+    exit()
+if Torto.shape[:2] != (AlturaOutDoor, LarguraOutDoor):
+    print("\nAinda não. Confira o tamanho de saída no TODO 2.")
+    exit()
+if (Torto != cv.warpPerspective(VideoFrame, Matriz, (LarguraOutDoor, AlturaOutDoor))).any():
+    print("\nAinda não. Confira a imagem e a matriz usadas no TODO 2.")
+    exit()
+print("\nCorreto! Veja o vídeo na posição do outdoor.")
+
+while Status == True:
+    cv.imshow("Video Torto", Entorta(VideoFrame))
+    if cv.waitKey(33) & 0xFF == ord('q'):
+        break
+    Status, VideoFrame = Video.read()
+
+Video.release()
+cv.destroyAllWindows()
+
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+
+Canto (0, 0) -> (188, 133)
+Canto (640, 0) -> (388, 41)
+Canto (640, 360) -> (392, 276)
+Canto (0, 360) -> (189, 338)
+Tamanho da saída (linhas, colunas): (427, 640)
+
+Correto! Veja o vídeo na posição do outdoor.
+
+E uma janela preta com o vídeo do Chaplin torto, na posição do outdoor.
+
+------------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+Na lista ptsFinal, troque o primeiro canto de lugar com o segundo.
+O que acontece com o vídeo? No programa da aula, qual função evita isso?

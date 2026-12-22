@@ -1,0 +1,108 @@
+########################################################################
+# EXERCÍCIO 2 — Espremido e achatado
+########################################################################
+
+ANTES DE COMEÇAR
+----------------
+- Prepare o ambiente como explicado no Tutorial/COMO_RODAR.txt.
+- Copie o código inicial para um arquivo .py seu.
+- Rode o programa sempre a partir da pasta ComputerVision.
+- Para sair, clique na janela do vídeo e aperte a tecla q.
+
+O QUE VOCÊ PRECISA LEMBRAR DA AULA
+(programa "Resize Video - Diminuição Desigual XY")
+----------------------------------
+1. O cv.resize também aceita uma escala no lugar dos pixels:
+
+       cv.resize(imagem, (0, 0), fx=0.5, fy=0.5)
+
+   - (0, 0) -> manda o OpenCV calcular o tamanho sozinho
+   - fx     -> quanto sobra da largura (x = horizontal)
+   - fy     -> quanto sobra da altura  (y = vertical)
+   1 = não muda, 0.5 = metade
+
+2. Se o fx e o fy forem iguais, o vídeo só muda de tamanho.
+   Se forem diferentes, ele deforma.
+
+OBJETIVO
+--------
+Faça duas versões deformadas do vídeo do Chaplin:
+- Espremido: metade da largura, com a altura original
+- Achatado: metade da altura, com a largura original
+O próprio programa confere os tamanhos.
+Complete os 2 TODOs.
+
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+
+import cv2 as cv
+
+CaminhoVideo = "./Videos/Chaplin.mp4"
+Video = cv.VideoCapture(CaminhoVideo)
+if Video.isOpened() == False:
+    print("Vídeo Não Encontrado :", CaminhoVideo)
+    exit()
+
+def Deforma(VideoFrame):
+    # TODO 1: metade da largura, com a altura original
+    Espremido = None
+
+    # TODO 2: metade da altura, com a largura original
+    Achatado = None
+
+    return Espremido, Achatado
+
+# Conferência automática (não precisa mexer daqui para baixo)
+Status, VideoFrame = Video.read()
+Espremido, Achatado = Deforma(VideoFrame)
+if Espremido is None or Achatado is None:
+    print("Falta completar os TODOs.")
+    exit()
+
+Altura, Largura = VideoFrame.shape[:2]
+print("Original (largura x altura) :", Largura, "x", Altura)
+print("Espremido (largura x altura):", Espremido.shape[1], "x", Espremido.shape[0])
+print("Achatado (largura x altura) :", Achatado.shape[1], "x", Achatado.shape[0])
+
+CertoEspremido = (Altura, Largura // 2)
+CertoAchatado  = (Altura // 2, Largura)
+if Espremido.shape[:2] == CertoAchatado and Achatado.shape[:2] == CertoEspremido:
+    print("\nQuase! Você trocou o fx com o fy.")
+    exit()
+if Espremido.shape[:2] != CertoEspremido:
+    print("\nAinda não. Confira o TODO 1.")
+    exit()
+if Achatado.shape[:2] != CertoAchatado:
+    print("\nAinda não. Confira o TODO 2.")
+    exit()
+print("\nCorreto! Veja como o Chaplin ficou.")
+
+while Status == True:
+    Espremido, Achatado = Deforma(VideoFrame)
+    cv.imshow("Espremido", Espremido)
+    cv.imshow("Achatado", Achatado)
+    if cv.waitKey(33) & 0xFF == ord('q'):
+        break
+    Status, VideoFrame = Video.read()
+
+Video.release()
+cv.destroyAllWindows()
+
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+
+Original (largura x altura) : 640 x 360
+Espremido (largura x altura): 320 x 360
+Achatado (largura x altura) : 640 x 180
+
+Correto! Veja como o Chaplin ficou.
+
+E duas janelas, uma com o Chaplin mais fino e outra com ele mais baixo.
+
+----------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+Se você aplicar fx=2 e fy=1 no vídeo Espremido, ele volta ao tamanho original.
+A imagem volta a ser exatamente igual à original?

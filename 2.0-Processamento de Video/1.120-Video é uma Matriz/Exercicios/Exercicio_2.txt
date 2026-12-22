@@ -1,0 +1,99 @@
+########################################################################
+# EXERCÍCIO 2 — O quadrado que anda
+########################################################################
+
+ANTES DE COMEÇAR
+----------------
+- Prepare o ambiente como explicado no Tutorial/COMO_RODAR.txt.
+- Copie o código inicial para um arquivo .py seu.
+- Rode o programa sempre a partir da pasta ComputerVision.
+- Para fechar o vídeo, clique na janela dele e aperte a tecla q.
+
+O QUE VOCÊ PRECISA LEMBRAR DA AULA
+(programa "Video Matriz")
+----------------------------------
+1. np.full cria um frame já preenchido com uma cor:
+
+       np.full((linhas, colunas, 3), (0, 0, 0), dtype=np.uint8)
+
+2. As cores ficam na ordem B, G, R (azul, verde, vermelho):
+   (0, 0, 255) é vermelho.
+
+3. Para pintar um pedaço:
+
+       frame[linha inicial:linha final, coluna inicial:coluna final] = cor
+
+4. Um vídeo é uma sequência de frames. Se cada frame for um pouquinho
+   diferente do anterior, a gente enxerga movimento.
+
+OBJETIVO
+--------
+Crie um vídeo do zero: um quadrado vermelho de 40 x 40 pixels que anda da
+esquerda para a direita. O próprio programa confere os frames.
+Complete os 2 TODOs.
+
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+
+import cv2 as cv
+import numpy as np
+
+lstFrames = []
+
+# Coluna é onde começa o lado esquerdo do quadrado: 0, 5, 10, ... até 260
+for Coluna in range(0, 261, 5):
+    # TODO 1: crie um frame preto de 200 linhas x 300 colunas, com 3 números
+    #         em cada pixel (use o np.full)
+    frame = None
+
+    # TODO 2: pinte de vermelho as linhas 80 a 119, da coluna Coluna até a
+    #         coluna Coluna + 39
+
+    lstFrames.append(frame)
+
+# Conferência automática (não precisa mexer daqui para baixo)
+if lstFrames[0] is None or not lstFrames[0].any():
+    print("Falta completar os TODOs.")
+    exit()
+
+print("Quantidade de frames:", len(lstFrames))
+print("Formato do frame    :", lstFrames[0].shape)
+
+for i, frame in enumerate(lstFrames):
+    if frame.shape != (200, 300, 3):
+        print("\nAinda não. Confira o tamanho do frame no TODO 1.")
+        exit()
+    Pintados = int(frame.any(axis=2).sum())
+    if Pintados != 40 * 40:
+        print("\nAinda não. No frame", i, "tem", Pintados, "pixels pintados,",
+              "e deveriam ser 1600.")
+        exit()
+    if (frame[80:120, i * 5:i * 5 + 40] != (0, 0, 255)).any():
+        print("\nQuase! Confira a posição e a cor do quadrado.")
+        exit()
+print("\nCorreto! Veja o quadrado andando.")
+
+for frame in lstFrames:
+    cv.imshow("Quadrado", frame)
+    if cv.waitKey(33) & 0xFF == ord('q'):
+        break
+cv.destroyAllWindows()
+
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+
+Quantidade de frames: 53
+Formato do frame    : (200, 300, 3)
+
+Correto! Veja o quadrado andando.
+
+E uma janela com o quadrado vermelho andando para a direita.
+
+------------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+Crie o frame preto uma vez só, ANTES do for, e rode de novo.
+O programa vai dizer que o frame 0 tem muito mais que 1600 pixels pintados.
+Por quê? Dica: pense no que o .copy() faz no programa da aula.

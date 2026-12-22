@@ -1,0 +1,86 @@
+########################################################################
+# EXERCÍCIO 2 — A câmera está falhando
+########################################################################
+
+ANTES DE COMEÇAR
+----------------
+- Prepare o ambiente como explicado no Tutorial/COMO_RODAR.txt.
+- Copie o código inicial para um arquivo .py seu.
+- Rode o programa sempre a partir da pasta ComputerVision.
+- Este exercício NÃO usa a webcam: a câmera é simulada.
+
+O QUE VOCÊ PRECISA LEMBRAR DA AULA
+(programa "Acesso WebCam - Exemplo 3")
+----------------------------------
+1. A cada read(), o Status diz se o frame chegou (True) ou falhou (False).
+
+2. Uma falha sozinha não é problema, porque o próximo frame vem logo.
+   Mas, se muitas acontecerem SEGUIDAS, a câmera parou mesmo.
+
+3. Por isso o programa conta só as falhas seguidas:
+   - o frame falhou  -> a contagem aumenta 1
+   - o frame chegou  -> a contagem volta para 0
+
+OBJETIVO
+--------
+A lista abaixo imita uma câmera ruim. Faça a contagem das falhas seguidas,
+para o programa parar só quando houver 3 falhas uma atrás da outra.
+O próprio programa confere em qual frame você parou.
+Complete os 2 TODOs.
+
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+
+# Cada valor é o Status de um frame: True = chegou, False = falhou
+lstStatus = [True, False, True, False, False, True, True,
+             False, False, False, True, True]
+LimiteFalhas = 3
+
+FalhasSeguidas = 0
+FrameParada = None     # número do frame em que o programa parou
+lstContagem = []
+
+for iFrame, Status in enumerate(lstStatus):
+    if Status == True:
+        # TODO 1: o frame chegou. O que acontece com FalhasSeguidas?
+        pass
+    else:
+        # TODO 2: o frame falhou. O que acontece com FalhasSeguidas?
+        pass
+
+    lstContagem.append(FalhasSeguidas)
+    if FalhasSeguidas == LimiteFalhas:
+        FrameParada = iFrame
+        break
+
+# Conferência automática (não precisa mexer daqui para baixo)
+if not any(lstContagem):
+    print("Falta completar os TODOs.")
+    exit()
+
+print("Contagem em cada frame:", lstContagem)
+print("Parou no frame        :", FrameParada)
+
+if FrameParada == 9:
+    print("\nCorreto! Os frames 7, 8 e 9 falharam seguidos.")
+elif FrameParada == 4:
+    print("\nQuase! Você contou TODAS as falhas, e não só as seguidas.",
+          "\nConfira o TODO 1.")
+else:
+    print("\nAinda não. Confira os dois TODOs.")
+
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+
+Contagem em cada frame: [0, 1, 0, 1, 2, 0, 0, 1, 2, 3]
+Parou no frame        : 9
+
+Correto! Os frames 7, 8 e 9 falharam seguidos.
+
+------------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+No Exemplo 3 da aula o limite é 30, e não 3. Numa câmera de 30 FPS, quanto
+tempo sem imagem isso representa? Por que não usar um limite de 1?

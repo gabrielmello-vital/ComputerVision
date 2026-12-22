@@ -1,0 +1,127 @@
+########################################################################
+# EXERCÍCIO 1 — Tirando as faixas pretas
+########################################################################
+
+ANTES DE COMEÇAR
+----------------
+- Prepare o ambiente como explicado no Tutorial/COMO_RODAR.txt.
+- Copie o código inicial para um arquivo .py seu.
+- Rode o programa sempre a partir da pasta ComputerVision.
+- Para sair, clique na janela do vídeo e aperte a tecla q.
+
+O QUE VOCÊ PRECISA LEMBRAR DA AULA
+(programa "Recorte de Videos")
+----------------------------------
+1. Cada frame é uma matriz. Recortar é pegar só algumas linhas e colunas:
+
+       Recorte = VideoFrame[linha inicial:linha final, coluna inicial:coluna final]
+
+   - Primeiro as LINHAS (altura), depois as COLUNAS (largura)
+   - O número final não entra
+   - Só os dois pontos (:) quer dizer "todas"
+
+2. O .copy() no final cria uma imagem separada. Sem ele, o que for desenhado
+   no vídeo original aparece também no recorte:
+
+       Recorte = VideoFrame[20:200, 200:460].copy()
+
+3. O cv.rectangle desenha um retângulo. Atenção: aqui os cantos são
+   (coluna, linha), ao contrário do recorte!
+
+       cv.rectangle(imagem, (coluna inicial, linha inicial),
+                    (coluna final, linha final), cor, grossura)
+
+   (0, 255, 0) é verde, porque a ordem das cores é azul, verde, vermelho.
+
+OBJETIVO
+--------
+O vídeo do Chaplin tem uma faixa preta de cada lado. A parte com imagem vai
+da coluna 80 até a 560. Recorte só essa parte e marque a região com um
+retângulo verde no vídeo original.
+O próprio programa confere o primeiro frame.
+Complete os 2 TODOs.
+
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+
+import cv2 as cv
+
+CaminhoVideo = "./Videos/Chaplin.mp4"
+Video = cv.VideoCapture(CaminhoVideo)
+if Video.isOpened() == False:
+    print("Vídeo Não Encontrado :", CaminhoVideo)
+    exit()
+
+LinhaInicial  = 0
+LinhaFinal    = 360
+ColunaInicial = 80
+ColunaFinal   = 560
+
+def RecortaEMarca(VideoFrame):
+    # TODO 1: recorte a região usando as 4 variáveis acima (use o .copy())
+    Recorte = None
+
+    # TODO 2: desenhe no VideoFrame um retângulo verde, de grossura 2,
+    #         em volta da região recortada
+
+    return Recorte
+
+# Conferência automática (não precisa mexer daqui para baixo)
+Status, VideoFrame = Video.read()
+Original = VideoFrame.copy()
+Recorte = RecortaEMarca(VideoFrame)
+
+if Recorte is None or (VideoFrame == Original).all():
+    print("Falta completar os TODOs.")
+    exit()
+
+print("Tamanho do original (linhas, colunas):", Original.shape[:2])
+print("Tamanho do recorte  (linhas, colunas):", Recorte.shape[:2])
+
+if Recorte.shape[:2] == (280, 640):
+    print("\nQuase! No recorte, primeiro vêm as linhas e depois as colunas.")
+    exit()
+if Recorte.shape[:2] != (360, 480):
+    print("\nAinda não. Confira o tamanho do recorte no TODO 1.")
+    exit()
+if (Recorte != Original[0:360, 80:560]).any():
+    print("\nQuase! O retângulo apareceu dentro do recorte. Faltou o .copy()?")
+    exit()
+
+Certo = Original.copy()
+cv.rectangle(Certo, (80, 0), (560, 360), (0, 255, 0), 2)
+if (VideoFrame != Certo).any():
+    print("\nAinda não. Confira os cantos, a cor e a grossura do retângulo.")
+    exit()
+print("\nCorreto! Compare as duas janelas.")
+
+while Status == True:
+    cv.imshow("Original", VideoFrame)
+    cv.imshow("Recorte", Recorte)
+    if cv.waitKey(33) & 0xFF == ord('q'):
+        break
+    Status, VideoFrame = Video.read()
+    if Status == True:
+        Recorte = RecortaEMarca(VideoFrame)
+
+Video.release()
+cv.destroyAllWindows()
+
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+
+Tamanho do original (linhas, colunas): (360, 640)
+Tamanho do recorte  (linhas, colunas): (360, 480)
+
+Correto! Compare as duas janelas.
+
+E duas janelas: o vídeo original com o retângulo verde e o recorte sem as
+faixas pretas. Se uma abrir em cima da outra, arraste para o lado.
+
+------------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+Apague o .copy() e rode de novo. O que o programa avisa? Por que o retângulo,
+que foi desenhado no original, aparece no recorte?

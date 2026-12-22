@@ -1,0 +1,88 @@
+########################################################################
+# EXERCÍCIO 1 — Ficha técnica do vídeo
+########################################################################
+
+ANTES DE COMEÇAR
+----------------
+- Prepare o ambiente como explicado no Tutorial/COMO_RODAR.txt.
+- Copie o código inicial para um arquivo .py seu.
+- Rode o programa sempre a partir da pasta ComputerVision.
+- Para fechar o vídeo, clique na janela dele e aperte a tecla q.
+
+O QUE VOCÊ PRECISA LEMBRAR DA AULA
+(programa "Dados do Video")
+----------------------------------
+1. O cv.VideoCapture abre o vídeo, e o get() consulta uma informação dele:
+
+       Video.get(cv.CAP_PROP_FRAME_WIDTH)    -> largura do frame
+       Video.get(cv.CAP_PROP_FRAME_HEIGHT)   -> altura do frame
+       Video.get(cv.CAP_PROP_FPS)            -> frames por segundo
+       Video.get(cv.CAP_PROP_FRAME_COUNT)    -> quantidade de frames
+
+2. Duração em segundos = quantidade de frames / frames por segundo.
+   Ex.: 300 frames a 30 FPS -> 300 / 30 = 10 segundos
+
+OBJETIVO
+--------
+Descubra quantos frames o Chaplin.mp4 diz ter e quantos segundos ele dura.
+O próprio programa confere a resposta.
+Complete os 2 TODOs.
+
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+
+import cv2 as cv
+
+CaminhoVideo = "./Videos/Chaplin.mp4"
+Video = cv.VideoCapture(CaminhoVideo)
+if Video.isOpened() == False:
+    print("Não Foi Localizado o Vídeo :", CaminhoVideo)
+    exit()
+
+Largura = int(Video.get(cv.CAP_PROP_FRAME_WIDTH))
+Altura  = int(Video.get(cv.CAP_PROP_FRAME_HEIGHT))
+FPS     = Video.get(cv.CAP_PROP_FPS)
+
+# TODO 1: use o get() para pegar a quantidade de frames do vídeo
+QuantidadeFrames = None
+
+# TODO 2: calcule a duração do vídeo em segundos
+Duracao = None
+
+# Conferência automática (não precisa mexer daqui para baixo)
+if QuantidadeFrames is None or Duracao is None:
+    print("Falta completar os TODOs.")
+    exit()
+
+print("Tamanho do frame    :", Largura, "x", Altura)
+print("Frames por segundo  :", round(FPS, 2))
+print("Quantidade de frames:", int(QuantidadeFrames))
+print("Duração (segundos)  :", round(Duracao, 2))
+
+if QuantidadeFrames != Video.get(cv.CAP_PROP_FRAME_COUNT):
+    print("\nAinda não. Confira qual CAP_PROP você usou no TODO 1.")
+elif abs(Duracao - QuantidadeFrames / FPS) < 0.01:
+    print("\nCorreto!")
+else:
+    print("\nAinda não. Confira a conta do TODO 2: o que é dividido pelo quê?")
+
+Video.release()
+
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+
+Tamanho do frame    : 640 x 360
+Frames por segundo  : 29.72
+Quantidade de frames: 172
+Duração (segundos)  : 5.79
+
+Correto!
+
+------------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+Os 172 frames são uma anotação guardada no arquivo. Conte quantos frames o
+read() consegue ler de verdade, com um while e um contador.
+Dá o mesmo número? Em qual dos dois você confiaria?

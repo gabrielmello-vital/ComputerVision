@@ -1,0 +1,102 @@
+########################################################################
+# EXERCÍCIO 1 — Espelho
+########################################################################
+
+ANTES DE COMEÇAR
+----------------
+- Prepare o ambiente como explicado no Tutorial/COMO_RODAR.txt.
+- Copie o código inicial para um arquivo .py seu.
+- Rode o programa sempre a partir da pasta ComputerVision.
+- Precisa de webcam. Se não tiver, troque WebCam = 0 por
+  WebCam = "./Videos/Chaplin.mp4", e o vídeo faz o papel da câmera.
+- No WSL, use o Python do Windows (py.exe), por causa da webcam.
+- Para sair, clique na janela da câmera e aperte a tecla ESC.
+
+O QUE VOCÊ PRECISA LEMBRAR DA AULA
+(programa "Acesso WebCam - Exemplos 2 e 5")
+----------------------------------
+1. Para usar a webcam, o cv.VideoCapture recebe o número da câmera:
+
+       CapturaVideo = cv.VideoCapture(0)
+
+2. Antes de usar, perguntamos se ela abriu:
+
+       CapturaVideo.isOpened() -> True (abriu) ou False (não abriu)
+
+3. O cv.flip vira a imagem:
+
+       cv.flip(imagem, 1)    -> troca a esquerda com a direita (espelho)
+       cv.flip(imagem, 0)    -> vira de cabeça para baixo
+       cv.flip(imagem, -1)   -> faz os dois
+
+OBJETIVO
+--------
+Ligue a webcam e mostre a sua imagem como se fosse um espelho.
+O próprio programa confere o espelho com uma imagem pequena, de 3 pixels.
+Complete os 2 TODOs.
+
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+
+import cv2 as cv
+import numpy as np
+
+WebCam = 0
+CapturaVideo = cv.VideoCapture(WebCam)
+
+# TODO 1: pergunte se a câmera abriu e guarde a resposta em Abriu
+Abriu = None
+
+def Espelha(Imagem):
+    # TODO 2: vire a Imagem como num espelho e guarde em Virada
+    Virada = None
+    return Virada
+
+# Conferência automática (não precisa mexer daqui para baixo)
+Teste = np.array([[10, 20, 30]], dtype=np.uint8)
+Resultado = Espelha(Teste)
+
+if Abriu is None or Resultado is None:
+    print("Falta completar os TODOs.")
+    exit()
+if Abriu == False:
+    print("A webcam não abriu. Confira se ela está ligada, se outro programa",
+          "está usando ou troque o número da variável WebCam.")
+    exit()
+
+print("Antes :", Teste[0])
+print("Depois:", Resultado[0])
+if Resultado[0].tolist() != [30, 20, 10]:
+    print("\nAinda não. Confira o segundo número do cv.flip no TODO 2.")
+    exit()
+print("\nCorreto! Agora levante a mão direita e veja o espelho.")
+
+while (True):
+    Status, VideoFrame = CapturaVideo.read()
+    if Status == False:
+        break
+    cv.imshow("Espelho", Espelha(VideoFrame))
+    if cv.waitKey(1) & 0xFF == 27:
+        break
+
+CapturaVideo.release()
+cv.destroyAllWindows()
+
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+
+Antes : [10 20 30]
+Depois: [30 20 10]
+
+Correto! Agora levante a mão direita e veja o espelho.
+
+E uma janela com a sua imagem espelhada.
+
+---------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+Escreva uma palavra num papel e mostre para a câmera. Por que as letras
+aparecem ao contrário? Por que mesmo assim os aplicativos de vídeo costumam
+mostrar a sua própria imagem espelhada?

@@ -1,0 +1,102 @@
+########################################################################
+# EXERCÍCIO 2 — Velocidade normal e câmera rápida
+########################################################################
+
+ANTES DE COMEÇAR
+----------------
+- Prepare o ambiente como explicado no Tutorial/COMO_RODAR.txt.
+- Copie o código inicial para um arquivo .py seu.
+- Rode o programa sempre a partir da pasta ComputerVision.
+- Para fechar o vídeo, clique na janela dele e aperte a tecla q.
+
+O QUE VOCÊ PRECISA LEMBRAR DA AULA
+(programa "Dados do Video")
+----------------------------------
+1. O read() lê um frame por vez. Quando o vídeo acaba, ret vem False:
+
+       ret, frame = Video.read()
+
+2. O cv.waitKey(Espera) deixa o frame na tela por alguns milissegundos.
+   É a Espera que controla a velocidade do vídeo.
+
+3. 1 segundo = 1000 milissegundos. Se passam FPS frames em 1 segundo, cada
+   frame fica na tela por 1000 / FPS.
+   Ex.: 25 FPS -> 1000 / 25 = 40 ms
+
+4. O waitKey só aceita número inteiro. O int() tira a parte depois da vírgula:
+   int(33.6) = 33
+
+OBJETIVO
+--------
+Passe o vídeo duas vezes: primeiro na velocidade normal e depois com o dobro
+da velocidade. O próprio programa confere os tempos.
+Complete os 2 TODOs.
+
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+
+import cv2 as cv
+
+CaminhoVideo = "./Videos/Chaplin.mp4"
+Video = cv.VideoCapture(CaminhoVideo)
+if Video.isOpened() == False:
+    print("Não Foi Localizado o Vídeo :", CaminhoVideo)
+    exit()
+
+FPS = Video.get(cv.CAP_PROP_FPS)
+
+# TODO 1: quantos milissegundos cada frame deve ficar na tela para o vídeo
+#         passar na velocidade normal? (use o int)
+EsperaNormal = None
+
+# TODO 2: e para passar com o DOBRO da velocidade? (use o int)
+EsperaRapida = None
+
+# Conferência automática (não precisa mexer daqui para baixo)
+if EsperaNormal is None or EsperaRapida is None:
+    print("Falta completar os TODOs.")
+    exit()
+
+print("Espera normal:", EsperaNormal, "ms")
+print("Espera rápida:", EsperaRapida, "ms")
+
+if EsperaNormal != int(1000 / FPS):
+    print("\nAinda não. Confira o TODO 1.")
+    exit()
+if EsperaRapida == EsperaNormal * 2:
+    print("\nQuase! Com uma espera maior, o vídeo fica mais LENTO.")
+    exit()
+if EsperaRapida not in (int(EsperaNormal / 2), int(1000 / (FPS * 2))):
+    print("\nAinda não. Confira o TODO 2.")
+    exit()
+print("\nCorreto! Veja a diferença nas duas janelas.")
+
+for NomeJanela, Espera in (("Normal", EsperaNormal), ("Rapida", EsperaRapida)):
+    Video.set(cv.CAP_PROP_POS_FRAMES, 0)   # volta o vídeo para o começo
+    while True:
+        ret, frame = Video.read()
+        if ret == False:
+            break
+        cv.imshow(NomeJanela, frame)
+        if cv.waitKey(Espera) & 0xFF == ord('q'):
+            break
+    cv.destroyAllWindows()
+
+Video.release()
+
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+
+Espera normal: 33 ms
+Espera rápida: 16 ms
+
+Correto! Veja a diferença nas duas janelas.
+
+E o vídeo passa duas vezes, a segunda mais rápida.
+
+------------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+Como você faria a câmera lenta, com metade da velocidade normal?
