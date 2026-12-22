@@ -41,11 +41,6 @@ from mediapipe.tasks.python import vision
 ########################################################################
 
 NomeJanela = "Captura de Gestos"
-
-# O número diz qual câmera usar. A contagem começa no 0:
-#   0 = primeira câmera (no notebook, quase sempre a que já vem nele)
-#   1 = segunda câmera, 2 = terceira...
-# Se não abrir a câmera certa, troque o 0 por 1 ou 2.
 WebCam = 0
 
 # Tamanho de imagem que vamos pedir para a câmera, em pixels
