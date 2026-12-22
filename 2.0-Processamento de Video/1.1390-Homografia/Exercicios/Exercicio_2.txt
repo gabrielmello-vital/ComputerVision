@@ -1,0 +1,130 @@
+########################################################################
+# EXERCÍCIO 2 — Encaixando o vídeo na foto
+########################################################################
+
+ANTES DE COMEÇAR
+----------------
+- Prepare o ambiente como explicado no Tutorial/COMO_RODAR.txt.
+- Copie o código inicial para um arquivo .py seu.
+- Rode o programa sempre a partir da pasta ComputerVision.
+- Faça o Exercício 1 antes: este começa de onde ele parou.
+- Para sair, clique na janela do vídeo e aperte a tecla q.
+
+O QUE VOCÊ PRECISA LEMBRAR DA AULA
+(programa "Homografia de Video")
+----------------------------------
+1. Uma MÁSCARA é uma imagem só de preto e branco que marca uma região.
+   Aqui, a MascaraInvertida é preta no outdoor e branca no resto.
+
+2. cv.bitwise_and(foto, mascara) funciona como um molde:
+   - onde a máscara é branca, a foto continua igual
+   - onde a máscara é preta, a foto fica preta
+   O resultado é a foto com um "buraco" preto.
+
+3. cv.bitwise_or(imagem1, imagem2) junta duas imagens. Onde uma é preta,
+   aparece a outra, como duas peças de quebra-cabeça.
+
+OBJETIVO
+--------
+Faça o vídeo do Chaplin passar no outdoor, dentro da foto. O vídeo torto e a
+máscara já estão prontos: falta abrir o buraco na foto e juntar as duas.
+O próprio programa confere o resultado.
+Complete os 2 TODOs.
+
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+
+import cv2 as cv
+import numpy as np
+
+imgOutDoor = cv.imread("./Imagens/OutDoor.jpg")
+if imgOutDoor is None:
+    print("Imagem Não Encontrada : ./Imagens/OutDoor.jpg")
+    exit()
+CaminhoVideo = "./Videos/Chaplin.mp4"
+Video = cv.VideoCapture(CaminhoVideo)
+if Video.isOpened() == False:
+    print("Vídeo Não Encontrado :", CaminhoVideo)
+    exit()
+
+LarguraVideo = int(Video.get(cv.CAP_PROP_FRAME_WIDTH))
+AlturaVideo  = int(Video.get(cv.CAP_PROP_FRAME_HEIGHT))
+AlturaOutDoor, LarguraOutDoor = imgOutDoor.shape[:2]
+
+# Os 4 cantos, sempre na ordem: superior-esquerda, superior-direita,
+# inferior-direita e inferior-esquerda. Cada canto é (coluna, linha).
+ptsInicial = np.float32([[0, 0], [LarguraVideo, 0],
+                         [LarguraVideo, AlturaVideo], [0, AlturaVideo]])
+ptsFinal   = np.float32([[188, 133], [388, 41], [392, 276], [189, 338]])
+
+Matriz = cv.getPerspectiveTransform(ptsInicial, ptsFinal)
+
+# Máscara: tudo preto, com o outdoor em branco. Depois, invertemos.
+Mascara = np.zeros(imgOutDoor.shape, dtype=np.uint8)
+cv.fillConvexPoly(Mascara, np.int32(ptsFinal), (255, 255, 255))
+MascaraInvertida = cv.bitwise_not(Mascara)
+
+# TODO 1: abra o buraco preto na foto, com a imgOutDoor e a MascaraInvertida
+imgFurada = None
+
+def Encaixa(imgTorta):
+    # TODO 2: junte a imgTorta (o vídeo) com a imgFurada (a foto)
+    Resultado = None
+    return Resultado
+
+# Conferência automática (não precisa mexer daqui para baixo)
+Status, VideoFrame = Video.read()
+imgTorta = cv.warpPerspective(VideoFrame, Matriz, (LarguraOutDoor, AlturaOutDoor))
+
+if imgFurada is None or Encaixa(imgTorta) is None:
+    print("Falta completar os TODOs.")
+    exit()
+
+# Compara um pixel do meio do outdoor e um do céu
+Resultado = Encaixa(imgTorta)
+print("Meio do outdoor: foto", imgOutDoor[190, 290], "-> furada", imgFurada[190, 290],
+      "-> resultado", Resultado[190, 290])
+print("Céu            : foto", imgOutDoor[50, 100], "-> furada", imgFurada[50, 100],
+      "-> resultado", Resultado[50, 100])
+
+if (imgFurada != cv.bitwise_and(imgOutDoor, MascaraInvertida)).any():
+    print("\nAinda não. Confira o TODO 1: o outdoor fica preto e o resto não muda.")
+    exit()
+if (Resultado != cv.bitwise_or(imgTorta, imgFurada)).any():
+    print("\nAinda não. Confira o TODO 2: qual comando JUNTA duas imagens?")
+    exit()
+print("\nCorreto! O Chaplin está no outdoor.")
+
+while Status == True:
+    imgTorta = cv.warpPerspective(VideoFrame, Matriz, (LarguraOutDoor, AlturaOutDoor))
+    cv.imshow("Outdoor", Encaixa(imgTorta))
+    if cv.waitKey(33) & 0xFF == ord('q'):
+        break
+    Status, VideoFrame = Video.read()
+
+Video.release()
+cv.destroyAllWindows()
+
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+
+Meio do outdoor: foto [223 226 224] -> furada [0 0 0] -> resultado [101 101 101]
+Céu            : foto [255 255 255] -> furada [255 255 255] -> resultado [255 255 255]
+
+Correto! O Chaplin está no outdoor.
+
+E uma janela com a foto do outdoor e o vídeo passando nele.
+O número 101 pode mudar um pouco de um computador para outro.
+
+------------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+Pule o buraco: no TODO 2, junte a imgTorta com a imgOutDoor, e não com a
+imgFurada. O programa vai reclamar. Para ver como ficou, coloque esta linha
+logo depois de Resultado = Encaixa(imgTorta) e abra o arquivo teste.png:
+
+    cv.imwrite("teste.png", Resultado)
+
+Por que o Chaplin quase some?

@@ -1,0 +1,95 @@
+########################################################################
+# EXERCÍCIO 1 — Monte o seu leitor de vídeo
+########################################################################
+
+ANTES DE COMEÇAR
+----------------
+- Prepare o ambiente como explicado no Tutorial/COMO_RODAR.txt.
+- Copie o código inicial para um arquivo .py seu.
+- Rode o programa sempre a partir da pasta ComputerVision.
+
+O QUE VOCÊ PRECISA LEMBRAR DA AULA
+(programa "Leitura de Video")
+----------------------------------
+1. O cv.VideoCapture só ABRE o vídeo. Quem lê cada imagem é o read():
+
+       Status, VideoFrame = Video.read()
+
+   - Status     -> True se conseguiu ler, False se não há mais frames
+   - VideoFrame -> a imagem lida
+   Cada vez que é chamado, ele avança sozinho para o próximo frame.
+
+2. O read() fica dentro de um while, para ler um frame em cada volta.
+
+3. O break sai do while. Sem ele, o while (True) nunca para.
+
+OBJETIVO
+--------
+O programa abaixo já abre o vídeo e mostra os frames, mas faltam as duas
+partes mais importantes: ler o próximo frame e parar quando o vídeo acabar.
+O próprio programa confere se você leu o vídeo inteiro.
+Complete os 2 TODOs.
+
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+
+import cv2 as cv
+
+CaminhoVideo = "./Videos/Chaplin.mp4"
+Video = cv.VideoCapture(CaminhoVideo)
+if Video.isOpened() == False:
+    print("Vídeo Não Encontrado :", CaminhoVideo)
+    exit()
+
+FramesLidos = 0
+
+while (True):
+    # TODO 1: leia o próximo frame do vídeo (troque os dois None pelo read)
+    Status, VideoFrame = None, None
+
+    # TODO 2: se o Status for False, saia do while com o break
+
+
+    # Avisos automáticos (não precisa mexer daqui para baixo)
+    if Status is None:
+        print("Falta completar o TODO 1.")
+        exit()
+    if Status == False:
+        print("O vídeo acabou, mas o while não parou. Falta o TODO 2.")
+        exit()
+
+    FramesLidos = FramesLidos + 1
+    cv.imshow("Meu Leitor de Video", VideoFrame)
+    cv.waitKey(33)
+
+Video.release()
+cv.destroyAllWindows()
+
+# Conferência automática: abre o vídeo de novo e conta os frames
+Video = cv.VideoCapture(CaminhoVideo)
+Total = 0
+while Video.read()[0]:
+    Total = Total + 1
+
+print("Frames lidos:", FramesLidos)
+if FramesLidos == Total:
+    print("\nCorreto! Você leu o vídeo inteiro.")
+else:
+    print("\nAinda não. O vídeo tem", Total, "frames. Confira o TODO 2.")
+
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+
+Frames lidos: 150
+
+Correto! Você leu o vídeo inteiro.
+
+E o vídeo do Chaplin passa em uma janela.
+
+------------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+Troque o waitKey(33) por waitKey(1) e depois por waitKey(200).
+O que muda no vídeo? E a quantidade de frames lidos, muda?

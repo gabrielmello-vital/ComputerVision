@@ -1,0 +1,105 @@
+########################################################################
+# EXERCÍCIO 1 — Tarja preta no vídeo
+########################################################################
+
+ANTES DE COMEÇAR
+----------------
+- Prepare o ambiente como explicado no Tutorial/COMO_RODAR.txt.
+- Copie o código inicial para um arquivo .py seu.
+- Rode o programa sempre a partir da pasta ComputerVision.
+- Para fechar o vídeo, clique na janela dele e aperte a tecla q.
+
+O QUE VOCÊ PRECISA LEMBRAR DA AULA
+(programa "Matriz Intensidade")
+----------------------------------
+1. Cada frame de um vídeo é uma matriz. O shape diz o formato dela:
+
+       frame.shape -> (altura, largura, 3)
+
+2. Para mudar um pedaço da matriz:
+
+       Matriz[linha inicial:linha final, coluna inicial:coluna final] = valor
+
+   - A linha 0 fica no ALTO, e o número final não entra.
+   - Só os dois pontos (:) quer dizer "todas".
+   Ex.: Matriz[0:32, :] = 40 -> linhas 0 a 31, em todas as colunas
+
+3. O valor 0 é preto e o 255 é branco.
+
+4. O vídeo é lido com ret, frame = Video.read(), um frame por vez.
+
+OBJETIVO
+--------
+Coloque uma tarja preta de 60 linhas no alto do vídeo do Chaplin, como nos
+filmes de cinema. O próprio programa confere o primeiro frame.
+Complete os 2 TODOs.
+
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+
+import cv2 as cv
+
+CaminhoVideo = "./Videos/Chaplin.mp4"
+Video = cv.VideoCapture(CaminhoVideo)
+if Video.isOpened() == False:
+    print("Não Foi Localizado o Vídeo :", CaminhoVideo)
+    exit()
+
+def ColocaTarja(frame):
+    # TODO 1: guarde em Formato o shape do frame
+    Formato = None
+
+    # TODO 2: deixe pretas (valor 0) as linhas 0 a 59 do frame,
+    #         em todas as colunas
+
+    return Formato
+
+# Conferência automática (não precisa mexer daqui para baixo)
+ret, frame = Video.read()
+Original = frame.copy()
+Formato = ColocaTarja(frame)
+
+if Formato is None or (frame == Original).all():
+    print("Falta completar os TODOs.")
+    exit()
+
+print("Formato do frame:", Formato)
+if Formato != frame.shape:
+    print("\nAinda não. Confira o TODO 1.")
+    exit()
+if frame[0:60, :].any():
+    print("\nAinda não. Alguma parte da tarja não ficou preta.")
+    exit()
+if (frame[60:, :] != Original[60:, :]).any():
+    print("\nQuase! A tarja passou da linha 59.")
+    exit()
+print("\nCorreto! Agora veja a tarja no vídeo inteiro.")
+
+while ret:
+    cv.imshow("Video com Tarja", frame)
+    if cv.waitKey(33) & 0xFF == ord('q'):
+        break
+    ret, frame = Video.read()
+    if ret:
+        ColocaTarja(frame)   # a tarja é pintada de novo em CADA frame
+
+Video.release()
+cv.destroyAllWindows()
+
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+
+Formato do frame: (360, 640, 3)
+
+Correto! Agora veja a tarja no vídeo inteiro.
+
+E o vídeo passa com uma faixa preta no alto.
+
+------------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+O filme é em preto e branco, mas o formato termina em 3. Por quê?
+Dica: imprima frame[180, 320] e compare os três números.
+Como você faria outra tarja igual, na parte de baixo?

@@ -1,0 +1,96 @@
+########################################################################
+# EXERCÍCIO 3 — Pedido não é ordem
+########################################################################
+
+ANTES DE COMEÇAR
+----------------
+- Prepare o ambiente como explicado no Tutorial/COMO_RODAR.txt.
+- Copie o código inicial para um arquivo .py seu.
+- Rode o programa sempre a partir da pasta ComputerVision.
+- Precisa de webcam. Se não tiver, troque WebCam = 0 por
+  WebCam = "./Videos/Chaplin.mp4", e o vídeo faz o papel da câmera.
+- No WSL, use o Python do Windows (py.exe), por causa da webcam.
+
+O QUE VOCÊ PRECISA LEMBRAR DA AULA
+(programa "Acesso WebCam - Exemplos 4 e 5")
+----------------------------------
+1. O set() PEDE uma configuração para a câmera:
+
+       CapturaVideo.set(cv.CAP_PROP_FRAME_WIDTH, 800)   -> pede a largura 800
+
+2. O get() CONSULTA a configuração que ela está usando de verdade:
+
+       CapturaVideo.get(cv.CAP_PROP_FRAME_WIDTH)
+
+3. Cada câmera só aceita alguns tamanhos. Se não tiver o que você pediu, ela
+   usa outro e não avisa. Por isso, depois do set, a gente confere com o get.
+
+OBJETIVO
+--------
+Peça para a câmera uma imagem de 1280 x 720 e descubra qual tamanho ela usou.
+O próprio programa confere a sua resposta com um frame de verdade.
+Complete os 2 TODOs.
+
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+
+import cv2 as cv
+
+WebCam = 0
+LarguraPedida = 1280
+AlturaPedida  = 720
+
+CapturaVideo = cv.VideoCapture(WebCam)
+if not CapturaVideo.isOpened():
+    print("A webcam não abriu. Confira se ela está ligada, se outro programa",
+          "está usando ou troque o número da variável WebCam.")
+    exit()
+
+# TODO 1: use o set() para pedir a LarguraPedida.
+#         (o set devolve uma resposta, que fica guardada em Pedido)
+Pedido = None
+
+# A altura já está pronta. Repare que é o mesmo comando, com outro CAP_PROP.
+CapturaVideo.set(cv.CAP_PROP_FRAME_HEIGHT, AlturaPedida)
+
+# TODO 2: use o get() para consultar a largura que a câmera está usando
+LarguraUsada = None
+
+# Conferência automática (não precisa mexer daqui para baixo)
+if Pedido is None or LarguraUsada is None:
+    print("Falta completar os TODOs.")
+    exit()
+
+Status, VideoFrame = CapturaVideo.read()
+CapturaVideo.release()
+if Status == False:
+    print("A câmera não enviou nenhuma imagem. Tente rodar de novo.")
+    exit()
+
+Altura, Largura = VideoFrame.shape[:2]
+print("Tamanho pedido:", LarguraPedida, "x", AlturaPedida)
+print("Tamanho usado :", Largura, "x", Altura)
+
+if int(LarguraUsada) != Largura:
+    print("\nAinda não. Confira o CAP_PROP do TODO 2.")
+elif (Largura, Altura) == (LarguraPedida, AlturaPedida):
+    print("\nCorreto! E a câmera aceitou o seu pedido.")
+else:
+    print("\nCorreto! Mas a câmera NÃO aceitou o pedido e usou outro tamanho.")
+
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+
+O tamanho usado depende da sua câmera. Numa que só tem 640 x 480:
+
+Tamanho pedido: 1280 x 720
+Tamanho usado : 640 x 480
+
+Correto! Mas a câmera NÃO aceitou o pedido e usou outro tamanho.
+
+---------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+Peça 5000 x 5000 e rode de novo. O que a sua câmera fez?

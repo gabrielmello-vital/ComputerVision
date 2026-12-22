@@ -1,0 +1,108 @@
+########################################################################
+# EXERCÍCIO 1 — Reduzindo sem deformar
+########################################################################
+
+ANTES DE COMEÇAR
+----------------
+- Prepare o ambiente como explicado no Tutorial/COMO_RODAR.txt.
+- Copie o código inicial para um arquivo .py seu.
+- Rode o programa sempre a partir da pasta ComputerVision.
+- Para sair, clique na janela do vídeo e aperte a tecla q.
+
+O QUE VOCÊ PRECISA LEMBRAR DA AULA
+(programa "Leitura Com Redução do Tamanho do Video")
+----------------------------------
+1. Para um vídeo não deformar, a largura e a altura têm que diminuir na mesma
+   proporção. Dá para descobrir a altura com uma regra de três:
+
+       nova altura = altura x nova largura / largura
+       Ex.: um vídeo de 800 x 600 com nova largura 400
+            600 x 400 / 800 = 300 -> fica 400 x 300
+
+2. O int() deixa só a parte inteira, porque não existe meio pixel.
+
+3. O cv.resize cria uma cópia com outro tamanho:
+
+       cv.resize(imagem, (largura, altura), interpolation=cv.INTER_AREA)
+
+   Atenção à ordem: aqui é (largura, altura), o contrário do shape.
+
+OBJETIVO
+--------
+Reduza o vídeo do Chaplin para 480 pixels de largura, sem deformar.
+O próprio programa confere o tamanho.
+Complete os 2 TODOs.
+
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+
+import cv2 as cv
+
+CaminhoVideo = "./Videos/Chaplin.mp4"
+Video = cv.VideoCapture(CaminhoVideo)
+if Video.isOpened() == False:
+    print("Vídeo Não Encontrado :", CaminhoVideo)
+    exit()
+
+Largura = int(Video.get(cv.CAP_PROP_FRAME_WIDTH))
+Altura  = int(Video.get(cv.CAP_PROP_FRAME_HEIGHT))
+NovaLargura = 480
+
+# TODO 1: calcule a nova altura para o vídeo não deformar (use o int)
+NovaAltura = None
+
+def Reduz(VideoFrame):
+    # TODO 2: use o cv.resize para deixar o VideoFrame com o novo tamanho
+    FrameReduzido = None
+    return FrameReduzido
+
+# Conferência automática (não precisa mexer daqui para baixo)
+Status, VideoFrame = Video.read()
+if NovaAltura is None or Reduz(VideoFrame) is None:
+    print("Falta completar os TODOs.")
+    exit()
+
+AlturaFinal, LarguraFinal = Reduz(VideoFrame).shape[:2]
+print("Tamanho original:", Largura, "x", Altura)
+print("Tamanho reduzido:", LarguraFinal, "x", AlturaFinal)
+
+if NovaAltura != int(Altura * NovaLargura / Largura):
+    print("\nAinda não. Confira a regra de três do TODO 1.")
+    exit()
+if (LarguraFinal, AlturaFinal) == (NovaAltura, NovaLargura):
+    print("\nQuase! No cv.resize a ordem é (largura, altura).")
+    exit()
+if (LarguraFinal, AlturaFinal) != (NovaLargura, NovaAltura):
+    print("\nAinda não. Confira o tamanho usado no TODO 2.")
+    exit()
+print("\nCorreto! Compare as duas janelas.")
+
+while Status == True:
+    cv.imshow("Original", VideoFrame)
+    cv.imshow("Reduzido", Reduz(VideoFrame))
+    if cv.waitKey(33) & 0xFF == ord('q'):
+        break
+    Status, VideoFrame = Video.read()
+
+Video.release()
+cv.destroyAllWindows()
+
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+
+Tamanho original: 640 x 360
+Tamanho reduzido: 480 x 270
+
+Correto! Compare as duas janelas.
+
+E o vídeo passa em duas janelas, uma menor que a outra. Se uma abrir em cima
+da outra, arraste para o lado.
+
+------------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+Quantos pixels tem cada frame antes e depois da redução?
+Faça a conta no próprio programa com largura x altura.
+Por que diminuir o vídeo deixa o computador mais rápido?

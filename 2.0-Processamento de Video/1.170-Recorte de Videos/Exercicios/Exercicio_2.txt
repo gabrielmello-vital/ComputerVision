@@ -1,0 +1,106 @@
+########################################################################
+# EXERCÍCIO 2 — A câmera que passeia
+########################################################################
+
+ANTES DE COMEÇAR
+----------------
+- Prepare o ambiente como explicado no Tutorial/COMO_RODAR.txt.
+- Copie o código inicial para um arquivo .py seu.
+- Rode o programa sempre a partir da pasta ComputerVision.
+- Para sair, clique na janela do vídeo e aperte a tecla q.
+
+O QUE VOCÊ PRECISA LEMBRAR DA AULA
+(programa "Recorte de Videos")
+----------------------------------
+1. O recorte pega só algumas linhas e colunas do frame:
+
+       Recorte = VideoFrame[linha inicial:linha final, coluna inicial:coluna final]
+
+   O número final não entra.
+   Ex.: da coluna 200 até a 460 -> 460 - 200 = 260 colunas
+
+2. O número do frame (iFrame) aumenta 1 a cada volta do while: 0, 1, 2, 3...
+
+3. No programa da aula, a região é sempre a mesma. Se ela mudar um pouquinho a
+   cada frame, parece que a câmera está se mexendo.
+
+OBJETIVO
+--------
+Faça uma "câmera" de 200 linhas por 180 colunas que passeia pelo vídeo do
+Chaplin, da esquerda para a direita. Ela começa na coluna 80 e anda 2 colunas
+por frame. O próprio programa confere o caminho.
+Complete os 2 TODOs.
+
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+
+import cv2 as cv
+
+CaminhoVideo = "./Videos/Chaplin.mp4"
+Video = cv.VideoCapture(CaminhoVideo)
+if Video.isOpened() == False:
+    print("Vídeo Não Encontrado :", CaminhoVideo)
+    exit()
+
+def Recorta(VideoFrame, iFrame):
+    # TODO 1: calcule a coluna onde o recorte começa neste frame
+    #         (frame 0 -> 80, frame 1 -> 82, frame 2 -> 84, ...)
+    ColunaInicial = None
+
+    # TODO 2: recorte as linhas 0 a 199 e 180 colunas, a partir da ColunaInicial
+    Recorte = None
+
+    return ColunaInicial, Recorte
+
+# Conferência automática (não precisa mexer daqui para baixo)
+Status, VideoFrame = Video.read()
+for iFrame in (0, 1, 50, 149):
+    ColunaInicial, Recorte = Recorta(VideoFrame, iFrame)
+    if ColunaInicial is None or Recorte is None:
+        print("Falta completar os TODOs.")
+        exit()
+    print("Frame", iFrame, "-> começa na coluna", ColunaInicial,
+          "| recorte:", Recorte.shape[:2])
+    if ColunaInicial != 80 + 2 * iFrame:
+        print("\nAinda não. Confira a conta do TODO 1.")
+        exit()
+    if Recorte.shape[:2] != (200, 180):
+        print("\nAinda não. O recorte deveria ter 200 linhas e 180 colunas.")
+        exit()
+    if (Recorte != VideoFrame[0:200, ColunaInicial:ColunaInicial + 180]).any():
+        print("\nQuase! O tamanho está certo, mas a região não.")
+        exit()
+print("\nCorreto! Veja a câmera passeando.")
+
+iFrame = 0
+while Status == True:
+    ColunaInicial, Recorte = Recorta(VideoFrame, iFrame)
+    cv.imshow("Camera", Recorte)
+    if cv.waitKey(33) & 0xFF == ord('q'):
+        break
+    Status, VideoFrame = Video.read()
+    iFrame = iFrame + 1
+
+Video.release()
+cv.destroyAllWindows()
+
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+
+Frame 0 -> começa na coluna 80 | recorte: (200, 180)
+Frame 1 -> começa na coluna 82 | recorte: (200, 180)
+Frame 50 -> começa na coluna 180 | recorte: (200, 180)
+Frame 149 -> começa na coluna 378 | recorte: (200, 180)
+
+Correto! Veja a câmera passeando.
+
+E uma janela que mostra a multidão, passa pelo Chaplin e segue para a direita.
+
+------------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+O que você mudaria para a câmera passear da direita para a esquerda?
+E o que acontece se ela andar 4 colunas por frame em vez de 2?
+Dica: o vídeo tem só 640 colunas.

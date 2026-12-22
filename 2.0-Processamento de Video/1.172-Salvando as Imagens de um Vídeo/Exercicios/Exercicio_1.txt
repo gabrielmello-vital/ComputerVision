@@ -1,0 +1,111 @@
+########################################################################
+# EXERCÍCIO 1 — Uma foto por segundo
+########################################################################
+
+ANTES DE COMEÇAR
+----------------
+- Prepare o ambiente como explicado no Tutorial/COMO_RODAR.txt.
+- Copie o código inicial para um arquivo .py seu.
+- Rode o programa sempre a partir da pasta ComputerVision.
+- O programa cria a pasta SlidesExercicio para guardar as fotos. Pode apagar
+  essa pasta depois.
+
+O QUE VOCÊ PRECISA LEMBRAR DA AULA
+(programa "Salvando as Imagens de um Vídeo")
+----------------------------------
+1. O FPS diz quantos frames passam em 1 segundo. Então, para tirar uma foto
+   por segundo, contamos os frames e salvamos quando a contagem chega no FPS.
+   Depois, a contagem volta para 0.
+
+2. O nome do arquivo precisa mudar a cada foto. Se for sempre igual, a foto
+   nova apaga a anterior. Para juntar texto com número, usamos o str():
+
+       "Foto-" + str(7) + ".png" -> "Foto-7.png"
+
+3. O cv.imwrite salva uma imagem num arquivo:
+
+       cv.imwrite("pasta/nome.jpg", imagem)
+
+   Atenção: se a pasta não existir, ele não salva e não para o programa.
+
+OBJETIVO
+--------
+Salve uma imagem do vídeo do Chaplin a cada segundo, com os nomes
+Slide-1.jpg, Slide-2.jpg, Slide-3.jpg...
+O próprio programa confere se os arquivos foram criados.
+Complete os 2 TODOs.
+
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+
+import os
+import cv2 as cv
+
+CaminhoVideo = "./Videos/Chaplin.mp4"
+Video = cv.VideoCapture(CaminhoVideo)
+if Video.isOpened() == False:
+    print("Vídeo Não Encontrado :", CaminhoVideo)
+    exit()
+
+# Cria a pasta das fotos e apaga as que sobraram de uma vez anterior
+Pasta = "./SlidesExercicio/"
+os.makedirs(Pasta, exist_ok=True)
+for Arquivo in os.listdir(Pasta):
+    if Arquivo.startswith("Slide-"):
+        os.remove(Pasta + Arquivo)
+
+FPS = round(Video.get(cv.CAP_PROP_FPS))
+iFrame = 0          # conta os frames desde a última foto
+NumeroSlide = 0     # conta as fotos
+
+while (True):
+    Status, VideoFrame = Video.read()
+    if Status == False:
+        break
+
+    iFrame = iFrame + 1
+    if iFrame == FPS:
+        iFrame = 0
+        NumeroSlide = NumeroSlide + 1
+
+        # TODO 1: monte o nome do arquivo usando o NumeroSlide
+        #         (Slide-1.jpg, Slide-2.jpg, ...)
+        NomeImagem = None
+
+        # TODO 2: salve o VideoFrame no caminho Pasta + NomeImagem
+
+
+Video.release()
+
+# Conferência automática (não precisa mexer daqui para baixo)
+lstSalvos = sorted(os.listdir(Pasta))
+if NomeImagem is None or len(lstSalvos) == 0:
+    print("Falta completar os TODOs.")
+    exit()
+
+print("Um segundo de vídeo:", FPS, "frames")
+print("Arquivos salvos    :", lstSalvos)
+
+lstEsperados = ["Slide-" + str(n) + ".jpg" for n in range(1, NumeroSlide + 1)]
+if lstSalvos == sorted(lstEsperados):
+    print("\nCorreto! Abra a pasta SlidesExercicio e veja as fotos.")
+elif len(lstSalvos) == 1:
+    print("\nQuase! Só sobrou um arquivo: o nome precisa mudar a cada foto.")
+else:
+    print("\nAinda não. Confira o nome dos arquivos no TODO 1.")
+
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+
+Um segundo de vídeo: 30 frames
+Arquivos salvos    : ['Slide-1.jpg', 'Slide-2.jpg', 'Slide-3.jpg', 'Slide-4.jpg', 'Slide-5.jpg']
+
+Correto! Abra a pasta SlidesExercicio e veja as fotos.
+
+------------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+Como mudar o programa para tirar 2 fotos por segundo? Quantas fotos o vídeo
+do Chaplin daria?
