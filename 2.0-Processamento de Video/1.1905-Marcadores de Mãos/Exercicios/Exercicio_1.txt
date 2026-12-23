@@ -1,0 +1,139 @@
+########################################################################
+# EXERCÍCIO 1 — Seguindo a ponta do dedo
+########################################################################
+
+ANTES DE COMEÇAR
+----------------
+- Prepare o ambiente como explicado no Tutorial/COMO_RODAR.txt.
+- Copie o código inicial para um arquivo .py seu.
+- Rode o programa sempre a partir da pasta ComputerVision.
+- Instale o MediaPipe antes: pip install mediapipe
+- Se a webcam não abrir, o programa usa sozinho um vídeo pronto do
+  repositório. No WSL, use o Python do Windows (py.exe) para ter webcam.
+- Para sair, clique na janela da câmera e aperte a tecla ESC.
+
+O QUE VOCÊ PRECISA LEMBRAR DA AULA
+(programa "Marcadores de Mãos - Exemplos 1 e 6")
+----------------------------------
+1. O MediaPipe encontra 21 pontos na mão, sempre com os mesmos números.
+   O ponto 8 é a ponta do indicador.
+
+2. Cada ponto tem um x e um y que vão de 0 a 1. Eles são uma FRAÇÃO da imagem:
+   x = 0.5 é o meio da largura, e y = 0.5 é o meio da altura.
+
+3. Para desenhar, precisamos do pixel. É só multiplicar pelo tamanho e usar o
+   int, porque não existe meio pixel:
+
+       Ex.: x = 0.25 numa imagem de 800 de largura -> 0.25 x 800 = 200
+
+OBJETIVO
+--------
+Descubra em qual pixel está a ponta do indicador, para o programa desenhar uma
+bolinha vermelha que segue o seu dedo.
+O próprio programa confere a conta antes de ligar a câmera.
+Complete os 2 TODOs.
+
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+
+import cv2 as cv
+import mediapipe as mp
+from mediapipe.tasks.python import vision
+
+def PontoEmPixels(Ponto, Largura, Altura):
+    # TODO 1: calcule a coluna do pixel, usando o Ponto.x e a Largura
+    Coluna = None
+
+    # TODO 2: calcule a linha do pixel, usando o Ponto.y e a Altura
+    Linha = None
+
+    return Coluna, Linha
+
+# Imita um ponto do MediaPipe, para o programa conferir a sua resposta
+class PontoTeste:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+# Conferência automática (não precisa mexer daqui para baixo)
+for x, y, Certo in ((0.5, 0.5, (400, 300)), (0.25, 0.1, (200, 60)), (0.333, 0.777, (266, 466))):
+    Resposta = PontoEmPixels(PontoTeste(x, y), 800, 600)
+    if None in Resposta:
+        print("Falta completar os TODOs.")
+        exit()
+    print("x =", x, " y =", y, " -> pixel", Resposta)
+    if Resposta == (int(x * 600), int(y * 800)):
+        print("\nQuase! O x usa a largura, e o y usa a altura.")
+        exit()
+    if Resposta != Certo:
+        print("\nAinda não. O certo seria", Certo, "- lembre do int.")
+        exit()
+print("\nCorreto! Agora mostre o dedo indicador para a câmera.")
+
+# Agora com a mão de verdade: lê a rede neural e abre a câmera
+try:
+    with open("./Modelos/hand_landmarker.task", "rb") as Arquivo:
+        DadosModelo = Arquivo.read()
+except FileNotFoundError:
+    print("Não Foi Localizado : ./Modelos/hand_landmarker.task")
+    exit()
+Opcoes = vision.HandLandmarkerOptions(
+    base_options=mp.tasks.BaseOptions(model_asset_buffer=DadosModelo),
+    running_mode=vision.RunningMode.VIDEO,
+    num_hands=1)
+DetectorMaos = vision.HandLandmarker.create_from_options(Opcoes)
+
+CapturaVideo = cv.VideoCapture(0)
+TemWebCam = CapturaVideo.isOpened()
+if not TemWebCam:
+    print("A webcam não abriu. Usando o vídeo pronto.")
+    CapturaVideo = cv.VideoCapture("./2.0-Processamento de Video/"
+        "1.1905-Marcadores de Mãos/Output/MarcadoresMaosExemplo6OUT.mp4")
+
+iFrame = 0
+while (True):
+    Status, VideoFrame = CapturaVideo.read()
+    if Status == False:
+        break
+    if TemWebCam:
+        VideoFrame = cv.flip(VideoFrame, 1)   # espelho
+    iFrame = iFrame + 1
+    Altura, Largura = VideoFrame.shape[:2]
+
+    imgRGB = cv.cvtColor(VideoFrame, cv.COLOR_BGR2RGB)
+    imgMediaPipe = mp.Image(image_format=mp.ImageFormat.SRGB, data=imgRGB)
+    Resultado = DetectorMaos.detect_for_video(imgMediaPipe, iFrame * 33)
+
+    for PontosMao in Resultado.hand_landmarks:
+        Pixel = PontoEmPixels(PontosMao[8], Largura, Altura)
+        cv.circle(VideoFrame, Pixel, 12, (0, 0, 255), -1)
+
+    cv.imshow("Seguindo o Dedo", VideoFrame)
+    if cv.waitKey(1) & 0xFF == 27:
+        break
+
+DetectorMaos.close()
+CapturaVideo.release()
+cv.destroyAllWindows()
+
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+
+x = 0.5  y = 0.5  -> pixel (400, 300)
+x = 0.25  y = 0.1  -> pixel (200, 60)
+x = 0.333  y = 0.777  -> pixel (266, 466)
+
+Correto! Agora mostre o dedo indicador para a câmera.
+
+Se a webcam não abrir, aparece também o aviso de que o vídeo pronto será usado.
+Nele já existe um círculo no meio da imagem, que faz parte da gravação.
+
+E uma janela com uma bolinha vermelha na ponta do seu indicador.
+
+------------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+Troque o 8 por 4 em PontosMao[8]. Qual dedo a bolinha segue agora?
+E como fazer uma bolinha em cada uma das cinco pontas?

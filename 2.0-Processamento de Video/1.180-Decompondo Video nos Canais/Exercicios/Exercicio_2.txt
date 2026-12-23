@@ -1,0 +1,127 @@
+########################################################################
+# EXERCÍCIO 2 — Gravando o seu vídeo
+########################################################################
+
+ANTES DE COMEÇAR
+----------------
+- Prepare o ambiente como explicado no Tutorial/COMO_RODAR.txt.
+- Copie o código inicial para um arquivo .py seu.
+- Rode o programa sempre a partir da pasta ComputerVision.
+- O programa cria o arquivo VideoExercicio.mp4 na pasta ComputerVision.
+  Pode apagar esse arquivo depois.
+- Para sair, clique na janela do vídeo e aperte a tecla q.
+
+O QUE VOCÊ PRECISA LEMBRAR DA AULA
+(programa "Decompondo o Video em Canais")
+----------------------------------
+1. O cv.VideoWriter cria um arquivo de vídeo vazio, com nome, codec, FPS e
+   tamanho. Depois, cada write() grava um frame no fim do arquivo:
+
+       VideoSaida.write(imagem)
+
+2. O arquivo espera TRÊS números por pixel, e um canal tem um só. O GRAY2BGR
+   repete o mesmo número três vezes:
+
+       imagem = cv.cvtColor(Canal, cv.COLOR_GRAY2BGR)
+       Ex.: 200 vira (200, 200, 200)
+
+3. É o release() que termina o arquivo. Sem ele, o vídeo pode não abrir.
+
+OBJETIVO
+--------
+Grave um arquivo de vídeo só com o canal verde.
+O próprio programa abre o arquivo gravado e confere se está completo.
+Complete os 2 TODOs.
+
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+
+import cv2 as cv
+
+CaminhoVideo = "./Videos/EscritorioComposto.mp4"
+Video = cv.VideoCapture(CaminhoVideo)
+if Video.isOpened() == False:
+    print("Vídeo Não Encontrado :", CaminhoVideo)
+    exit()
+
+Largura = int(Video.get(cv.CAP_PROP_FRAME_WIDTH))
+Altura  = int(Video.get(cv.CAP_PROP_FRAME_HEIGHT))
+FPS     = Video.get(cv.CAP_PROP_FPS)
+
+CaminhoSaida = "./VideoExercicio.mp4"
+Codec = cv.VideoWriter_fourcc('m', 'p', '4', 'v')
+VideoSaida = cv.VideoWriter(CaminhoSaida, Codec, FPS, (Largura, Altura))
+
+FramesLidos = 0
+while (True):
+    Status, VideoFrame = Video.read()
+    if Status == False:
+        break
+    FramesLidos = FramesLidos + 1
+    Azul, Verde, Vermelho = cv.split(VideoFrame)
+
+    # TODO 1: transforme o canal Verde numa imagem com três números por pixel
+    imgVerde = None
+
+    # TODO 2: grave a imgVerde no VideoSaida
+
+
+    # Avisos automáticos (não precisa mexer daqui para baixo)
+    if imgVerde is None:
+        print("Falta completar o TODO 1.")
+        exit()
+    if imgVerde.shape != VideoFrame.shape:
+        print("Ainda não. A imgVerde precisa ter três números por pixel.")
+        exit()
+    if (imgVerde[:, :, 0] != Verde).any() or (imgVerde[:, :, 2] != Verde).any():
+        print("Ainda não. Confira se você usou o canal Verde no TODO 1.")
+        exit()
+
+VideoSaida.release()
+Video.release()
+
+# Conferência automática: abre o vídeo gravado e conta os frames
+VideoGravado = cv.VideoCapture(CaminhoSaida)
+FramesGravados = 0
+while VideoGravado.read()[0]:
+    FramesGravados = FramesGravados + 1
+
+print("Frames lidos   :", FramesLidos)
+print("Frames gravados:", FramesGravados)
+if FramesGravados == 0:
+    print("\nO TODO 1 está certo! Mas nada foi gravado: falta o TODO 2.")
+    exit()
+if FramesGravados != FramesLidos:
+    print("\nAinda não. O TODO 2 precisa gravar uma vez em cada volta do while.")
+    exit()
+print("\nCorreto! Este é o vídeo que você gravou.")
+
+VideoGravado = cv.VideoCapture(CaminhoSaida)
+while (True):
+    Status, VideoFrame = VideoGravado.read()
+    if Status == False:
+        break
+    cv.imshow("Meu Video", VideoFrame)
+    if cv.waitKey(40) & 0xFF == ord('q'):
+        break
+
+VideoGravado.release()
+cv.destroyAllWindows()
+
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+
+Frames lidos   : 521
+Frames gravados: 521
+
+Correto! Este é o vídeo que você gravou.
+
+E o vídeo gravado passa em uma janela, em tons de cinza.
+
+------------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+O que acontece se você trocar FPS por FPS * 2 na linha do VideoWriter?
+Abra o arquivo num programa de vídeo para ver.

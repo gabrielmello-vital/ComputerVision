@@ -1,0 +1,152 @@
+########################################################################
+# EXERCÍCIO 3 — O botão no ar
+########################################################################
+
+ANTES DE COMEÇAR
+----------------
+- Prepare o ambiente como explicado no Tutorial/COMO_RODAR.txt.
+- Copie o código inicial para um arquivo .py seu.
+- Rode o programa sempre a partir da pasta ComputerVision.
+- Instale o MediaPipe antes: pip install mediapipe
+- Se a webcam não abrir, o programa usa sozinho um vídeo pronto do
+  repositório. No WSL, use o Python do Windows (py.exe) para ter webcam.
+- Para sair, clique na janela da câmera e aperte a tecla ESC.
+
+O QUE VOCÊ PRECISA LEMBRAR DA AULA
+(programa "Marcadores de Mãos - Exemplo 6")
+----------------------------------
+1. A distância entre dois pontos vem do teorema de Pitágoras:
+
+       distância = raiz de (diferença das colunas ao quadrado +
+                            diferença das linhas ao quadrado)
+
+   No Python: ** 2 é "ao quadrado", e math.sqrt() é a raiz.
+   Ex.: (430, 340) e (400, 300) -> diferenças 30 e 40
+        raiz de (900 + 1600) = raiz de 2500 = 50
+
+2. O dedo está dentro do círculo quando a distância até o centro é MENOR que o
+   raio (o tamanho do círculo).
+
+OBJETIVO
+--------
+Faça um botão que a gente aperta no ar: o círculo fica verde quando o dedo está
+dentro dele e vermelho quando está fora.
+O próprio programa confere as contas antes de ligar a câmera.
+Complete os 2 TODOs.
+
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+
+import cv2 as cv
+import math
+import mediapipe as mp
+from mediapipe.tasks.python import vision
+
+Raio     = 60
+Verde    = (0, 255, 0)
+Vermelho = (0, 0, 255)
+
+def Distancia(PontoA, PontoB):
+    DifColunas = PontoA[0] - PontoB[0]
+    DifLinhas  = PontoA[1] - PontoB[1]
+    # TODO 1: calcule a distância com o teorema de Pitágoras
+    return None
+
+def CorDoBotao(Dedo, Centro):
+    # TODO 2: devolva Verde se o Dedo estiver dentro do círculo. Se não, devolva
+    #         Vermelho. Use a função Distancia e o Raio
+    return None
+
+# Conferência automática (não precisa mexer daqui para baixo)
+Centro = (400, 300)
+NomeCor = {Verde: "verde", Vermelho: "vermelho"}
+for Dedo, DistCerta, CorCerta in (((430, 340), 50, Verde), ((480, 360), 100, Vermelho),
+                                  ((400, 300), 0, Verde), ((340, 220), 100, Vermelho)):
+    Dist = Distancia(Dedo, Centro)
+    if Dist is None:
+        print("Falta completar o TODO 1.")
+        exit()
+    if abs(Dist - DistCerta) > 0.01:
+        print("\nAinda não. De", Dedo, "até", Centro, "são", DistCerta,
+              "pixels, e a sua conta deu", round(Dist, 2))
+        exit()
+    Cor = CorDoBotao(Dedo, Centro)
+    if Cor is None:
+        print("O TODO 1 está certo! Falta completar o TODO 2.")
+        exit()
+    print("Dedo em", Dedo, "-> distância", round(Dist), "->", NomeCor.get(Cor, Cor))
+    if Cor != CorCerta:
+        print("\nAinda não. Com raio", Raio, "o botão deveria ficar", NomeCor[CorCerta])
+        exit()
+print("\nCorreto! Agora aperte o botão com o dedo indicador.")
+
+# Agora com a mão de verdade: lê a rede neural e abre a câmera
+try:
+    with open("./Modelos/hand_landmarker.task", "rb") as Arquivo:
+        DadosModelo = Arquivo.read()
+except FileNotFoundError:
+    print("Não Foi Localizado : ./Modelos/hand_landmarker.task")
+    exit()
+Opcoes = vision.HandLandmarkerOptions(
+    base_options=mp.tasks.BaseOptions(model_asset_buffer=DadosModelo),
+    running_mode=vision.RunningMode.VIDEO,
+    num_hands=1)
+DetectorMaos = vision.HandLandmarker.create_from_options(Opcoes)
+
+CapturaVideo = cv.VideoCapture(0)
+TemWebCam = CapturaVideo.isOpened()
+if not TemWebCam:
+    print("A webcam não abriu. Usando o vídeo pronto.")
+    CapturaVideo = cv.VideoCapture("./2.0-Processamento de Video/"
+        "1.1905-Marcadores de Mãos/Output/MarcadoresMaosExemplo6OUT.mp4")
+
+iFrame = 0
+while (True):
+    Status, VideoFrame = CapturaVideo.read()
+    if Status == False:
+        break
+    if TemWebCam:
+        VideoFrame = cv.flip(VideoFrame, 1)   # espelho
+    iFrame = iFrame + 1
+    Altura, Largura = VideoFrame.shape[:2]
+
+    imgRGB = cv.cvtColor(VideoFrame, cv.COLOR_BGR2RGB)
+    imgMediaPipe = mp.Image(image_format=mp.ImageFormat.SRGB, data=imgRGB)
+    Resultado = DetectorMaos.detect_for_video(imgMediaPipe, iFrame * 33)
+
+    for PontosMao in Resultado.hand_landmarks:
+        Dedo = (int(PontosMao[8].x * Largura), int(PontosMao[8].y * Altura))
+        Centro = (Largura // 2, Altura // 2)
+        cv.circle(VideoFrame, Centro, Raio, CorDoBotao(Dedo, Centro), -1)
+        cv.circle(VideoFrame, Dedo, 8, (255, 0, 0), -1)
+
+    cv.imshow("Botao no Ar", VideoFrame)
+    if cv.waitKey(1) & 0xFF == 27:
+        break
+
+DetectorMaos.close()
+CapturaVideo.release()
+cv.destroyAllWindows()
+
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+
+Dedo em (430, 340) -> distância 50 -> verde
+Dedo em (480, 360) -> distância 100 -> vermelho
+Dedo em (400, 300) -> distância 0 -> verde
+Dedo em (340, 220) -> distância 100 -> vermelho
+
+Correto! Agora aperte o botão com o dedo indicador.
+
+Se a webcam não abrir, aparece também o aviso de que o vídeo pronto será usado.
+Nele já existe um círculo no meio da imagem, que faz parte da gravação.
+
+E uma janela com um círculo que muda de cor. Ele só aparece quando há uma mão.
+
+------------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+Como fazer um botão que muda de cor quando você junta a ponta do polegar com a
+do indicador, como uma pinça? Quais dois pontos você usaria na Distancia?

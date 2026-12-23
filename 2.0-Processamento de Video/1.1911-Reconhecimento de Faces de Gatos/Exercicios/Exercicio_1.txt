@@ -1,0 +1,104 @@
+########################################################################
+# EXERCÍCIO 1 — Ache os 3 gatos
+########################################################################
+
+ANTES DE COMEÇAR
+----------------
+- Prepare o ambiente como explicado no Tutorial/COMO_RODAR.txt.
+- Copie o código inicial para um arquivo .py seu.
+- Rode o programa sempre a partir da pasta ComputerVision.
+- Este exercício usa uma foto. Não precisa de webcam.
+- Instale a versão completa do OpenCV: pip install opencv-contrib-python
+
+O QUE VOCÊ PRECISA LEMBRAR DA AULA
+(programa "Reconhecimento de Faces de Gatos")
+----------------------------------
+1. O detectMultiScale procura caras de gato em vários tamanhos:
+
+       Gatos = PadraoGato.detectMultiScale(FrameCinza, scaleFactor=1.3,
+                                           minNeighbors=5)
+
+   O scaleFactor é quanto o tamanho procurado muda a cada passada.
+   1.3 = muda 30%, 1.1 = muda 10%. Quanto menor, mais tamanhos ele testa:
+   acha mais gatos, mas demora mais e pode se enganar mais.
+   Ele precisa ser sempre MAIOR que 1.
+
+2. Cada cara encontrada vem com 4 números: x, y, w, h
+   - (x, y) -> canto de cima, à esquerda
+   - w e h  -> largura e altura
+   O canto oposto é (x + w, y + h).
+   Ex.: x=100, y=50, w=80, h=80 -> de (100, 50) até (180, 130)
+
+3. cv.rectangle(imagem, canto, canto oposto, cor, grossura)
+
+OBJETIVO
+--------
+A foto tem 3 gatos, mas com o valor da aula o programa só acha 1. Ajuste o
+scaleFactor para achar os 3 e desenhe um retângulo em cada um.
+O próprio programa confere o resultado.
+Complete os 2 TODOs.
+
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+
+import cv2 as cv
+
+if not hasattr(cv, "CascadeClassifier"):
+    print("Instale a versão completa : pip install opencv-contrib-python")
+    exit()
+
+Imagem = cv.imread("./Imagens/FotoGato1.jpg")
+if Imagem is None:
+    print("Imagem Não Encontrada : ./Imagens/FotoGato1.jpg")
+    exit()
+Original = Imagem.copy()
+FrameCinza = cv.cvtColor(Imagem, cv.COLOR_BGR2GRAY)
+PadraoGato = cv.CascadeClassifier(cv.data.haarcascades + "haarcascade_frontalcatface.xml")
+
+# TODO 1: troque o 1.3 por outro valor, até o programa achar os 3 gatos
+Escala = 1.3
+
+Gatos = PadraoGato.detectMultiScale(FrameCinza, scaleFactor=Escala, minNeighbors=5)
+print("Escala", Escala, "-> gatos encontrados:", len(Gatos))
+
+for (x, y, w, h) in Gatos:
+    # TODO 2: desenhe na Imagem um retângulo verde (0, 255, 0), de grossura 2,
+    #         em volta da cara do gato
+    pass
+
+# Conferência automática (não precisa mexer daqui para baixo)
+Certo = Original.copy()
+for (x, y, w, h) in Gatos:
+    cv.rectangle(Certo, (x, y), (x + w, y + h), (0, 255, 0), 2)
+
+if (Imagem == Original).all():
+    print("\nFalta desenhar os retângulos do TODO 2.")
+elif (Imagem != Certo).any():
+    print("\nAinda não. Confira os cantos, a cor e a grossura no TODO 2.")
+elif len(Gatos) < 3:
+    print("\nO TODO 2 está certo! Mas faltam gatos: tente uma escala menor.")
+elif len(Gatos) > 3:
+    print("\nPassou! Ele viu gato onde não tem: tente uma escala um pouco maior.")
+else:
+    print("\nCorreto! Você achou os 3 gatos.")
+
+cv.imshow("Gatos", Imagem)
+cv.waitKey(0)   # aperte qualquer tecla para fechar
+cv.destroyAllWindows()
+
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+
+Escala 1.1 -> gatos encontrados: 3
+
+Correto! Você achou os 3 gatos.
+
+E uma janela com um retângulo em cada gato. Aperte qualquer tecla para fechar.
+Outros valores também funcionam: a primeira linha mostra o que você escolheu.
+
+------------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+Teste a escala 1.01. Quantos gatos ele acha? Onde está o "gato" a mais?

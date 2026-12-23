@@ -1,0 +1,158 @@
+########################################################################
+# EXERCÍCIO 2 — Quantos dedos estão levantados?
+########################################################################
+
+ANTES DE COMEÇAR
+----------------
+- Prepare o ambiente como explicado no Tutorial/COMO_RODAR.txt.
+- Copie o código inicial para um arquivo .py seu.
+- Rode o programa sempre a partir da pasta ComputerVision.
+- Instale o MediaPipe antes: pip install mediapipe
+- Se a webcam não abrir, o programa usa sozinho um vídeo pronto do
+  repositório. No WSL, use o Python do Windows (py.exe) para ter webcam.
+- Para sair, clique na janela da câmera e aperte a tecla ESC.
+- Mostre a palma da mão, com os dedos para cima.
+
+O QUE VOCÊ PRECISA LEMBRAR DA AULA
+(programa "Marcadores de Mãos - Exemplo 5")
+----------------------------------
+1. Cada dedo tem um ponto na ponta e outro na junta do meio:
+
+       Dedo       Ponta   Junta
+       Indicador    8       6
+       Médio       12      10
+       Anelar      16      14
+       Mindinho    20      18
+
+2. O dedo está levantado quando a ponta está MAIS ALTA que a junta.
+
+3. Cuidado: na imagem, a linha 0 fica no alto, e o y cresce para BAIXO.
+   Então, mais alto quer dizer y MENOR.
+   Ex.: ponta y = 0.20 e junta y = 0.35 -> levantado
+
+OBJETIVO
+--------
+Conte quantos dedos estão levantados. O polegar fica de fora, porque ele dobra
+de lado e precisa de outra regra.
+O próprio programa confere com mãos de teste antes de ligar a câmera.
+Complete os 2 TODOs.
+
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+
+import cv2 as cv
+import mediapipe as mp
+from mediapipe.tasks.python import vision
+
+# Cada dupla é (ponta, junta) de um dedo
+lstDedos = [(8, 6), (12, 10), (16, 14), (20, 18)]
+
+def ContaDedos(PontosMao):
+    ContagemDedos = 0
+    for Ponta, Junta in lstDedos:
+        # TODO 1: compare o y da ponta com o y da junta e guarde True se o dedo
+        #         estiver levantado. Ex. de como pegar um y: PontosMao[Ponta].y
+        Levantado = None
+
+        # TODO 2: se o dedo estiver levantado, some 1 na ContagemDedos
+
+    return ContagemDedos
+
+# Imita um ponto do MediaPipe, para o programa conferir a sua resposta
+class PontoTeste:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+# Cria uma mão de teste. Ex.: (1, 0, 0, 0) = só o indicador levantado
+def MaoTeste(Dedos):
+    PontosMao = [PontoTeste(0.5, 0.5) for i in range(21)]
+    for (Ponta, Junta), Aberto in zip(lstDedos, Dedos):
+        PontosMao[Junta] = PontoTeste(0.5, 0.35)
+        PontosMao[Ponta] = PontoTeste(0.5, 0.20 if Aberto else 0.45)
+    return PontosMao
+
+# Conferência automática (não precisa mexer daqui para baixo)
+lstTestes = [(1, 0, 0, 0), (1, 1, 0, 0), (0, 0, 0, 0), (1, 1, 1, 1), (1, 1, 1, 0)]
+lstRespostas = [ContaDedos(MaoTeste(Dedos)) for Dedos in lstTestes]
+lstCertas    = [sum(Dedos) for Dedos in lstTestes]
+if not any(lstRespostas):
+    print("Falta completar os TODOs.")
+    exit()
+
+print("Sua contagem   :", lstRespostas)
+print("Contagem certa :", lstCertas)
+if lstRespostas == [4 - n for n in lstCertas]:
+    print("\nQuase! Você contou os dedos DOBRADOS. Mais alto é y menor.")
+    exit()
+if lstRespostas != lstCertas:
+    print("\nAinda não. Confira a comparação e a soma.")
+    exit()
+print("\nCorreto! Agora mostre a mão para a câmera.")
+
+# Agora com a mão de verdade: lê a rede neural e abre a câmera
+try:
+    with open("./Modelos/hand_landmarker.task", "rb") as Arquivo:
+        DadosModelo = Arquivo.read()
+except FileNotFoundError:
+    print("Não Foi Localizado : ./Modelos/hand_landmarker.task")
+    exit()
+Opcoes = vision.HandLandmarkerOptions(
+    base_options=mp.tasks.BaseOptions(model_asset_buffer=DadosModelo),
+    running_mode=vision.RunningMode.VIDEO,
+    num_hands=1)
+DetectorMaos = vision.HandLandmarker.create_from_options(Opcoes)
+
+CapturaVideo = cv.VideoCapture(0)
+TemWebCam = CapturaVideo.isOpened()
+if not TemWebCam:
+    print("A webcam não abriu. Usando o vídeo pronto.")
+    CapturaVideo = cv.VideoCapture("./2.0-Processamento de Video/"
+        "1.1905-Marcadores de Mãos/Output/MarcadoresMaosExemplo6OUT.mp4")
+
+iFrame = 0
+while (True):
+    Status, VideoFrame = CapturaVideo.read()
+    if Status == False:
+        break
+    if TemWebCam:
+        VideoFrame = cv.flip(VideoFrame, 1)   # espelho
+    iFrame = iFrame + 1
+    Altura, Largura = VideoFrame.shape[:2]
+
+    imgRGB = cv.cvtColor(VideoFrame, cv.COLOR_BGR2RGB)
+    imgMediaPipe = mp.Image(image_format=mp.ImageFormat.SRGB, data=imgRGB)
+    Resultado = DetectorMaos.detect_for_video(imgMediaPipe, iFrame * 33)
+
+    for PontosMao in Resultado.hand_landmarks:
+        cv.putText(VideoFrame, str(ContaDedos(PontosMao)), (30, 100),
+                   cv.FONT_HERSHEY_SIMPLEX, 3, (0, 0, 255), 6)
+
+    cv.imshow("Contando Dedos", VideoFrame)
+    if cv.waitKey(1) & 0xFF == 27:
+        break
+
+DetectorMaos.close()
+CapturaVideo.release()
+cv.destroyAllWindows()
+
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+
+Sua contagem   : [1, 2, 0, 4, 3]
+Contagem certa : [1, 2, 0, 4, 3]
+
+Correto! Agora mostre a mão para a câmera.
+
+Se a webcam não abrir, aparece também o aviso de que o vídeo pronto será usado.
+Nele já existe um círculo no meio da imagem, que faz parte da gravação.
+
+E uma janela com o número de dedos levantados, em vermelho (de 0 a 4).
+
+------------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+Vire a mão de cabeça para baixo, com os dedos esticados. Que número aparece?
+Por que a regra não funciona nesse caso?

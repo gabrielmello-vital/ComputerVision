@@ -1,0 +1,112 @@
+########################################################################
+# EXERCÍCIO 1 — O mundo em vermelho
+########################################################################
+
+ANTES DE COMEÇAR
+----------------
+- Prepare o ambiente como explicado no Tutorial/COMO_RODAR.txt.
+- Copie o código inicial para um arquivo .py seu.
+- Rode o programa sempre a partir da pasta ComputerVision.
+- Para sair, clique na janela do vídeo e aperte a tecla q.
+
+O QUE VOCÊ PRECISA LEMBRAR DA AULA
+(programa "Decompondo o Video em Canais")
+----------------------------------
+1. Cada pixel colorido são três números, na ordem B, G, R: azul, verde e
+   vermelho. O cv.split separa os três em imagens diferentes:
+
+       Azul, Verde, Vermelho = cv.split(VideoFrame)
+
+2. O cv.merge faz o contrário: junta três canais numa imagem colorida, na
+   mesma ordem (azul, verde, vermelho):
+
+       imgColorida = cv.merge((Azul, Verde, Vermelho))
+
+3. Um canal cheio de zeros quer dizer "nada desta cor".
+
+OBJETIVO
+--------
+Na aula, o canal vermelho aparece em cinza. Mostre ele em vermelho de verdade:
+separe os canais e junte de novo, com zeros no lugar do azul e do verde.
+O próprio programa confere o primeiro frame.
+Complete os 2 TODOs.
+
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+
+import cv2 as cv
+import numpy as np
+
+CaminhoVideo = "./Videos/EscritorioComposto.mp4"
+Video = cv.VideoCapture(CaminhoVideo)
+if Video.isOpened() == False:
+    print("Vídeo Não Encontrado :", CaminhoVideo)
+    exit()
+
+def SoVermelho(VideoFrame):
+    # TODO 1: separe os três canais com o cv.split
+    Azul, Verde, Vermelho = None, None, None
+
+    # Um canal só com zeros, do mesmo tamanho do vídeo
+    Zeros = np.zeros(VideoFrame.shape[:2], dtype=np.uint8)
+
+    # TODO 2: junte os canais com o cv.merge, usando Zeros no lugar do azul e
+    #         do verde
+    imgVermelha = None
+
+    return Vermelho, imgVermelha
+
+# Conferência automática (não precisa mexer daqui para baixo)
+Status, VideoFrame = Video.read()
+Vermelho, imgVermelha = SoVermelho(VideoFrame)
+if Vermelho is None or imgVermelha is None:
+    print("Falta completar os TODOs.")
+    exit()
+
+# Mostra um pixel do caderno vermelho, à direita na imagem
+print("Pixel original  (B, G, R):", VideoFrame[191, 295])
+print("Só o vermelho   (B, G, R):", imgVermelha[191, 295])
+
+if (Vermelho != VideoFrame[:, :, 2]).any():
+    print("\nAinda não. Confira a ordem dos canais no TODO 1.")
+    exit()
+if imgVermelha[:, :, 0].any() and not imgVermelha[:, :, 2].any():
+    print("\nQuase! O vídeo ficou azul: o vermelho é o ÚLTIMO da ordem.")
+    exit()
+if imgVermelha[:, :, 0].any() or imgVermelha[:, :, 1].any():
+    print("\nAinda não. O azul e o verde precisam ficar com zero.")
+    exit()
+if (imgVermelha[:, :, 2] != Vermelho).any():
+    print("\nAinda não. O canal vermelho não está no lugar certo.")
+    exit()
+print("\nCorreto! Compare as duas janelas.")
+
+while Status == True:
+    Vermelho, imgVermelha = SoVermelho(VideoFrame)
+    cv.imshow("Original", VideoFrame)
+    cv.imshow("So Vermelho", imgVermelha)
+    if cv.waitKey(40) & 0xFF == ord('q'):
+        break
+    Status, VideoFrame = Video.read()
+
+Video.release()
+cv.destroyAllWindows()
+
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+
+Pixel original  (B, G, R): [ 22  37 101]
+Só o vermelho   (B, G, R): [  0   0 101]
+
+Correto! Compare as duas janelas.
+
+E duas janelas: o vídeo original e o mesmo vídeo em tons de vermelho.
+Os números podem mudar um pouco de um computador para outro.
+
+------------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+Deixe só o canal azul com zeros e mantenha o verde e o vermelho. De que cor
+fica o quadro branco? Por quê?

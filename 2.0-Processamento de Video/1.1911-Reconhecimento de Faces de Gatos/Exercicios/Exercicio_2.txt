@@ -1,0 +1,121 @@
+########################################################################
+# EXERCÍCIO 2 — Gato ou pessoa?
+########################################################################
+
+ANTES DE COMEÇAR
+----------------
+- Prepare o ambiente como explicado no Tutorial/COMO_RODAR.txt.
+- Copie o código inicial para um arquivo .py seu.
+- Rode o programa sempre a partir da pasta ComputerVision.
+- Este exercício usa uma foto. Não precisa de webcam.
+- Instale a versão completa do OpenCV: pip install opencv-contrib-python
+
+O QUE VOCÊ PRECISA LEMBRAR DA AULA
+(programa "Reconhecimento de Faces de Gatos")
+----------------------------------
+1. Às vezes, o programa confunde o rosto de uma pessoa com o de um gato. Por
+   isso ele procura os dois: se estiverem no mesmo lugar, descarta o gato.
+
+2. Cada rosto é um retângulo com 4 números: x, y, w, h. O meio dele fica em:
+
+       CentroX = x + w / 2
+       CentroY = y + h / 2
+       Ex.: x=100 e w=80 -> 100 + 40 = 140
+
+3. No Python, dá para ver se um número está entre dois outros assim:
+
+       10 < Numero < 50
+
+OBJETIVO
+--------
+Complete a função que diz se o centro do gato está dentro do rosto da pessoa.
+O próprio programa confere com 4 casos e depois testa numa foto de verdade.
+Complete os 2 TODOs.
+
+------------------------------------------------------------------------
+CÓDIGO INICIAL (copie para um arquivo .py)
+------------------------------------------------------------------------
+
+import cv2 as cv
+
+if not hasattr(cv, "CascadeClassifier"):
+    print("Instale a versão completa : pip install opencv-contrib-python")
+    exit()
+
+def MesmoLugar(Gato, Pessoa):
+    x, y, w, h = Gato
+    px, py, pw, ph = Pessoa
+
+    # TODO 1: calcule o centro do gato
+    CentroX = None
+    CentroY = None
+    if CentroX is None or CentroY is None:
+        return None
+
+    # TODO 2: guarde True se o centro estiver dentro do retângulo da pessoa,
+    #         tanto na horizontal (px até px + pw) quanto na vertical
+    Dentro = None
+    return Dentro
+
+# Conferência automática (não precisa mexer daqui para baixo)
+Pessoa = (100, 100, 100, 100)
+lstCasos = [("no mesmo lugar  ", (110, 110, 80, 80), True),
+            ("longe           ", (300, 300, 80, 80), False),
+            ("ao lado         ", (210, 110, 80, 80), False),
+            ("logo embaixo    ", (110, 210, 80, 80), False)]
+for Nome, Gato, Certo in lstCasos:
+    Resposta = MesmoLugar(Gato, Pessoa)
+    if Resposta is None:
+        print("Falta completar os TODOs.")
+        exit()
+    print("Gato", Nome, "->", Resposta)
+    if bool(Resposta) != Certo:
+        print("\nAinda não. Aqui a resposta deveria ser", Certo)
+        exit()
+print("\nCorreto! Agora numa foto de verdade:")
+
+Imagem = cv.imread("./Imagens/Gato.jpg")
+if Imagem is None:
+    print("Imagem Não Encontrada : ./Imagens/Gato.jpg")
+    exit()
+FrameCinza = cv.cvtColor(Imagem, cv.COLOR_BGR2GRAY)
+PadraoGato   = cv.CascadeClassifier(cv.data.haarcascades + "haarcascade_frontalcatface.xml")
+PadraoPessoa = cv.CascadeClassifier(cv.data.haarcascades + "haarcascade_frontalface_alt2.xml")
+Gatos   = PadraoGato.detectMultiScale(FrameCinza, scaleFactor=1.3, minNeighbors=5)
+Pessoas = PadraoPessoa.detectMultiScale(FrameCinza, scaleFactor=1.1, minNeighbors=2)
+print("Gatos encontrados  :", len(Gatos))
+print("Pessoas encontradas:", len(Pessoas))
+
+for Gato in Gatos:
+    Descarta = any(MesmoLugar(Gato, OutraPessoa) for OutraPessoa in Pessoas)
+    print("O programa descarta este gato?", "Sim" if Descarta else "Não")
+    x, y, w, h = Gato
+    Cor = (0, 0, 255) if Descarta else (0, 255, 0)
+    cv.rectangle(Imagem, (x, y), (x + w, y + h), Cor, 2)
+
+cv.imshow("Gato", Imagem)
+cv.waitKey(0)   # aperte qualquer tecla para fechar
+cv.destroyAllWindows()
+
+------------------------------------------------------------------------
+RESULTADO ESPERADO
+------------------------------------------------------------------------
+
+Gato no mesmo lugar   -> True
+Gato longe            -> False
+Gato ao lado          -> False
+Gato logo embaixo     -> False
+
+Correto! Agora numa foto de verdade:
+Gatos encontrados  : 1
+Pessoas encontradas: 1
+O programa descarta este gato? Sim
+
+E uma janela com a foto e um retângulo vermelho. Aperte qualquer tecla para
+fechar.
+
+------------------------------------------------------------------------
+PARA PENSAR (opcional)
+------------------------------------------------------------------------
+Olhe a foto: tem alguma pessoa nela? O programa acertou em descartar o gato?
+O que é pior: deixar passar um engano ou perder um gato de verdade?
